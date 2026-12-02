@@ -406,9 +406,9 @@ set search_path = public, extensions
 as $$
 begin
   perform public._check_token(p_token);
-  delete from public.place_photos ph using public.places pl
-   where ph.id = p_photo_id and pl.id = ph.place_id
-     and (ph.edit_token_hash = public._hash(p_token) or pl.edit_token_hash = public._hash(p_token) or public._is_admin(p_admin));
+  -- Yalnızca fotoğrafı yükleyen cihaz ya da yönetici silebilir (yerin sahibi başkasının fotoğrafını silemez).
+  delete from public.place_photos
+   where id = p_photo_id and (edit_token_hash = public._hash(p_token) or public._is_admin(p_admin));
   if not found then raise exception 'YETKISIZ'; end if;
 end $$;
 

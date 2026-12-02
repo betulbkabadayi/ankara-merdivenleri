@@ -27,8 +27,8 @@ const catColor = (id) => { const c = catById(id); return safeColor(c?.color) || 
 const inCat = (p, sel) => !sel || p.category === sel || catById(p.category)?.parent_id === sel;
 const canEditCat = (c) => isAdmin() || identity.mine("categories").has(c.id);
 const myPhotoIds = () => identity.mine("photos");
-// Fotoğrafı yükleyen, yerin sahibi ya da yönetici silebilir (sunucu da aynısını denetler).
-const canDeletePhoto = (ph, p) => isAdmin() || myPhotoIds().has(ph.id) || identity.mine("places").has(p.id);
+// Fotoğrafı yalnızca yükleyen cihaz ya da yönetici silebilir (sunucu da aynısını denetler).
+const canDeletePhoto = (ph) => isAdmin() || myPhotoIds().has(ph.id);
 
 // ------------------------------------------------------------------ yardımcılar
 const pad = (n) => String(n).padStart(2, "0");
