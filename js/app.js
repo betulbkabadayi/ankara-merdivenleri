@@ -321,12 +321,12 @@ function renderPreviews() {
 
 function openPlaceForm(place = null) {
   const f = $("#form-place");
-  fillCategorySelect(); f.reset(); hideError($("#place-error")); pendingFiles = []; renderPreviews(); pick = null; editingId = place ? place.id : null; dupAck = "";
+  fillCategorySelect(); f.reset(); hideError($("#place-error")); pick = null; editingId = place ? place.id : null; dupAck = "";
   $("#place-title").textContent = place ? "Yeri Düzenle" : "Yer Ekle";
   $("#place-submit").textContent = place ? "Güncelle" : "Kaydet";
   $("#loc-block").hidden = false;
   $$(".ext-only", f).forEach((el) => (el.hidden = !api.ext));
-  $("#photo-wrap").hidden = !!place; $("#photo-previews").hidden = !!place; $("#photo-consent-wrap").hidden = !!place;  $("#status-wrap").hidden = !place;
+  $("#place-photo-hint").hidden = !!place; $("#status-wrap").hidden = !place;
   f.author.closest("label").hidden = !!place;
   $("#addr-results").hidden = true;
   if (place) {
@@ -377,7 +377,6 @@ async function submitPlace(e) {
   const d = placeFormData(f);
   const bad = validatePlace(d, !!editingId);
   if (bad) return showError(errBox, bad);
-  if (!editingId && pendingFiles.length && !f.consent.checked) return showError(errBox, "Fotoğraf eklemek için sergide gösterilmesine izin vermeniz gerekiyor. Kutuyu işaretleyin ya da fotoğrafları kaldırın.");
   if (!editingId) {
     const dups = findDuplicates(d), sig = dups.map((x) => x.p.id).join(",");
     if (dups.length && dupAck !== sig) {
@@ -400,16 +399,8 @@ async function submitPlace(e) {
     try { id = await api.addPlace(d, code); }
     catch (err) { if (/Davet kodu/.test(err.message)) identity.setCode(""); throw err; }
     identity.setProfile({ ...identity.profile(), author: d.author });
-    let failed = 0;
-    for (let i = 0; i < pendingFiles.length; i++) {
-      btn.textContent = `Fotoğraf ${i + 1}/${pendingFiles.length}…`;
-      try {
-        const thumb = await resizeImage(pendingFiles[i], 480, 0.7).catch(() => null);
-        await api.addPhoto(id, await resizeImage(pendingFiles[i]), { photographer: d.author, code, thumb });
-      } catch (err) { failed++; console.warn(err); }
-    }
     $("#dlg-place").close();
-    toast(failed ? `Yer eklendi, ${failed} fotoğraf yüklenemedi.` : "Yer eklendi, teşekkürler!", !!failed);
+    toast("Yer eklendi, teşekkürler!");
     await reload();
     map.setView([d.lat, d.lng], 15);
   } catch (err) {
@@ -440,7 +431,7 @@ function renderDetail(id) {
     `<li class="${myAtt.has(a.id) ? "me" : ""}">${esc(fullName(a))}${(myAtt.has(a.id) || isAdmin()) ? `<button type="button" data-act="leave" data-id="${esc(a.id)}" title="Katılımdan vazgeç" aria-label="Katılımdan vazgeç">×</button>` : ""}</li>`).join("");
   const dir = dirUrl(p);
   const meet = [hhmm(p.meet_time), p.meet_point].filter(Boolean).join(" · ");
-  const draft = { body: $("#comment-body")?.value || "", name: $("#comment-name")?.value, by: $("#photo-by")?.value, consent: !!$("#photo-consent")?.checked };
+  const draft = { body: $("#comment-body")?.value || "", name: $("#comment-name")?.value };
   const myCom = identity.mine("comments");
   const comments = (p.place_comments || []).slice().sort((a, b) => a.created_at.localeCompare(b.created_at));
   const commentsHtml = !api.ext ? "" : `
@@ -477,9 +468,7 @@ function renderDetail(id) {
       ${canAdd ? `<div class="add-photos">
         <div class="section-title">Çekimden fotoğraf ekle</div>
         <p class="muted"><small>Bu merdivende çektiğiniz fotoğrafları ekleyin; herkes ekleyebilir. Bir merdivene en fazla ${MAX_PHOTOS} fotoğraf ekleyebilirsiniz (şu an ${myCount}).</small></p>
-        <label>Fotoğrafı çeken <input id="photo-by" maxlength="60" placeholder="Ad Soyad" value="${esc(draft.by ?? profileName())}"></label>
-        <label class="check consent"><input id="photo-consent" type="checkbox" ${draft.consent ? "checked" : ""}> Fotoğraflarımın sergide ve sergi oylamasında gösterilmesine izin veriyorum <small class="muted">(zorunlu)</small></label>
-        <label>Fotoğraf seç <input type="file" accept="image/*" multiple data-act="add-photos"></label></div>` : ""}
+        <div><button type="button" class="btn primary" data-act="add-photo">+ Fotoğraf ekle</button></div></div>` : ""}
       ${commentsHtml}
       ${mineP ? "" : `<p class="muted"><small>Düzenleme ve silme yalnızca kaydı ekleyen cihazdan veya yönetici modundan yapılabilir.</small></p>`}
       <p id="detail-error" class="form-error" role="alert" hidden></p>
@@ -505,6 +494,7 @@ async function onDetailClick(e) {
   const place = state.places.find((p) => p.id === id);
   try {
     if (act === "join") openRsvp(place);
+    else if (act === "add-photo") openPhotoForm(place.id);
     else if (act === "share") sharePlace(place);
     else if (act === "ics") downloadIcs(place);
     else if (act === "add-comment") {
@@ -541,27 +531,59 @@ async function onDetailClick(e) {
   } catch (x) { showError(err, x.message); }
 }
 
-async function onDetailChange(e) {
-  if (e.target.dataset.act !== "add-photos") return;
-  const err = $("#detail-error"), name = ($("#photo-by")?.value || "").trim();
-  if (name.length < 2) { e.target.value = ""; return showError(err, "Fotoğrafı çeken kişinin adını yazın."); }
-  if (!$("#photo-consent")?.checked) { e.target.value = ""; return showError(err, "Fotoğraf eklemek için sergide gösterilmesine izin vermeniz gerekiyor. Önce kutuyu işaretleyin."); }
-  const id = state.detailId, p = state.places.find((x) => x.id === id);
-  const mineCount = p.place_photos.filter((ph) => myPhotoIds().has(ph.id)).length;
-  const files = [...e.target.files].slice(0, Math.max(0, MAX_PHOTOS - mineCount));
-  if (!files.length) { e.target.value = ""; return showError(err, "Bir merdivene en fazla " + MAX_PHOTOS + " fotoğraf ekleyebilirsiniz."); }
-  const code = await ensureCode(); if (code === null) { e.target.value = ""; return; }
+// ------------------------------------------------------------------ fotoğraf ekle (önce merdiven seçilir)
+const myPhotoCount = (p) => p.place_photos.filter((ph) => myPhotoIds().has(ph.id)).length;
+const photoRoom = () => {
+  const p = state.places.find((x) => x.id === $("#form-photo").place.value);
+  return p ? Math.max(0, MAX_PHOTOS - myPhotoCount(p)) : MAX_PHOTOS;
+};
+function updatePhotoQuota() {
+  const el = $("#photo-quota"), id = $("#form-photo").place.value;
+  if (!id) { el.hidden = true; return; }
+  const room = photoRoom();
+  el.textContent = room ? `Bu merdivene ${room} fotoğraf daha ekleyebilirsiniz.` : "Bu merdivene ekleyebileceğiniz fotoğraf sınırına ulaştınız.";
+  el.hidden = false;
+  if (pendingFiles.length > room) { pendingFiles.length = room; renderPreviews(); }
+}
+function openPhotoForm(placeId = "") {
+  const f = $("#form-photo"); f.reset(); hideError($("#photo-error")); pendingFiles = []; renderPreviews();
+  // En yeni çekim üstte; iptal edilenler listelenmez
+  const list = state.places.filter((p) => p.status !== "iptal" || p.id === placeId)
+    .sort((a, b) => (b.planned_date || "").localeCompare(a.planned_date || ""));
+  f.place.innerHTML = `<option value="">Merdiven seçin…</option>` + list.map((p) =>
+    `<option value="${esc(p.id)}">${esc(p.name)} · ${esc(p.planned_date ? fmtShort(p.planned_date) : "tarihsiz")}${p.district ? " · " + esc(p.district) : ""}</option>`).join("");
+  f.place.value = placeId;
+  f.author.value = profileName();
+  updatePhotoQuota();
+  $("#dlg-photo").showModal();
+}
+async function submitPhotos(e) {
+  e.preventDefault();
+  const f = e.target, err = $("#photo-error"), btn = $("#photo-submit"); hideError(err);
+  const id = f.place.value, name = f.author.value.trim();
+  if (!id) return showError(err, "Fotoğrafların hangi merdivene ait olduğunu seçin.");
+  if (name.length < 2) return showError(err, "Fotoğrafı çeken kişinin adını yazın.");
+  if (!pendingFiles.length) return showError(err, "En az bir fotoğraf seçin.");
+  if (!photoRoom()) return showError(err, "Bir merdivene en fazla " + MAX_PHOTOS + " fotoğraf ekleyebilirsiniz.");
+  if (!f.consent.checked) return showError(err, "Fotoğraf eklemek için sergide gösterilmesine izin vermeniz gerekiyor. Kutuyu işaretleyin.");
+  const code = await ensureCode(); if (code === null) return;
   identity.setProfile({ ...identity.profile(), author: name });
-  toast(`${files.length} fotoğraf yükleniyor…`);
-  let failed = 0;
-  for (const f of files) {
-    try {
-      const blob = await resizeImage(f), thumb = await resizeImage(f, 480, 0.7).catch(() => null);
-      await api.addPhoto(id, blob, { photographer: name, code, thumb });
-    } catch (x) { failed++; showError($("#detail-error"), x.message); }
-  }
+  const files = pendingFiles.slice(0, photoRoom());
+  btn.disabled = true;
+  let failed = 0, lastErr = "";
+  try {
+    for (let i = 0; i < files.length; i++) {
+      btn.textContent = `Yükleniyor ${i + 1}/${files.length}…`;
+      try {
+        const blob = await resizeImage(files[i]), thumb = await resizeImage(files[i], 480, 0.7).catch(() => null);
+        await api.addPhoto(id, blob, { photographer: name, code, thumb });
+      } catch (x) { failed++; lastErr = x.message; }
+    }
+  } finally { btn.disabled = false; btn.textContent = "Yükle"; }
   await reload();
-  if (!failed) toast("Fotoğraf eklendi");
+  if (failed === files.length) return showError(err, lastErr || "Fotoğraflar yüklenemedi.");
+  $("#dlg-photo").close();
+  toast(failed ? `${files.length - failed} fotoğraf eklendi, ${failed} tanesi yüklenemedi: ${lastErr}` : `${files.length} fotoğraf eklendi, teşekkürler!`, !!failed);
 }
 
 // ------------------------------------------------------------------ katılım (RSVP)
@@ -1081,8 +1103,10 @@ function bind() {
   $("#dlg-code").addEventListener("close", () => { if (codeResolve) { const r = codeResolve; codeResolve = null; r(null); } });
 
   $("#detail").addEventListener("click", onDetailClick);
-  $("#detail").addEventListener("change", onDetailChange);
   $("#form-place").addEventListener("submit", submitPlace);
+  $("#btn-add-photo").onclick = () => openPhotoForm();
+  $("#form-photo").addEventListener("submit", submitPhotos);
+  $("#form-photo").place.addEventListener("change", updatePhotoQuota);
   $("#form-rsvp").addEventListener("submit", submitRsvp);
 
   $("#form-code").addEventListener("submit", async (e) => {
@@ -1096,7 +1120,7 @@ function bind() {
   });
 
   $("#photo-input").addEventListener("change", (e) => {
-    const room = MAX_PHOTOS - pendingFiles.length;
+    const room = Math.max(0, photoRoom() - pendingFiles.length);
     pendingFiles.push(...[...e.target.files].filter((f) => f.type.startsWith("image/")).slice(0, room));
     e.target.value = ""; renderPreviews();
   });

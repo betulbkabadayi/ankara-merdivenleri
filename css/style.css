@@ -377,7 +377,7 @@ dialog#dlg-gallery { width: min(980px, calc(100vw - 20px)); }
 /* Üst çubuk: dar ekranda galeri düğmesi yalnızca simge */
 .top-actions { gap: 6px; }
 @media (max-width: 480px) {
-  #btn-gallery .lbl { display: none; }
+  .top-actions .lbl { display: none; }
   .top-actions .btn { padding: 8px 10px; }
   .brand h1 { font-size: 15px; }
 }
