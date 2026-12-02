@@ -4,9 +4,12 @@ Ankara'daki dış ve iç mekan merdivenlerini birlikte keşfetmek ve fotoğrafla
 Statik site (GitHub Pages) + Supabase (Postgres + Storage). Giriş yok.
 
 ## Özellikler
+- Tek **+ Ekle** düğmesi (telefonda sağ altta yuvarlak): "Yeni merdiven öner" ya da "Çekim fotoğrafı yükle"
+- Ad bir kez girilir (altta "👤 Ad · değiştir"); katılım, fotoğraf, yorum ve önerilerde otomatik yazılır
+- Listede çekimi yapılmış merdivenin kartında son fotoğraf ve fotoğraf sayısı görünür
 - Yer önerisi: ad, kategori, haritada konum, önerilen çekim tarihi (zorunlu); ilçe, adres, not, kontenjan (isteğe bağlı)
 - Düzenlenebilir kategoriler (ana kategori › alt kategori, iki seviye, renkli): herkes yeni kategori ekler, kendi eklediğini düzenler/siler, yönetici hepsini; filtre ve harita pinleri kategori rengini kullanır
-- **Çekim fotoğrafları:** üst çubuktaki **+ Fotoğraf** düğmesiyle (ya da merdivenin sayfasından) önce merdiven seçilir, sonra fotoğraflar yüklenir; herkes ekleyebilir (kişi başına merdiven başına 10, çeken adı ve sergi izni zorunlu); fotoğrafı yalnızca yükleyen kişi (kendi cihazından) ve yönetici siler; başkalarının fotoğrafı olan bir yeri yalnızca yönetici silebilir. Üst çubuktaki **Fotoğraflar** düğmesi tüm fotoğrafları kategori / merdiven / fotoğrafçı filtreleriyle gösterir (listelerde küçük önizleme dosyaları kullanılır)
+- **Çekim fotoğrafları:** **+ Ekle → Çekim fotoğrafı yükle** ile (ya da merdivenin sayfasından; çekimi geçmiş merdivende ana düğme budur) önce merdiven seçilir, sonra fotoğraflar yüklenir; herkes ekleyebilir (kişi başına merdiven başına 10, çeken adı ve sergi izni zorunlu); fotoğrafı yalnızca yükleyen kişi (kendi cihazından) ve yönetici siler; başkalarının fotoğrafı olan bir yeri yalnızca yönetici silebilir. **Fotoğraflar** sekmesi (Takvim ve Harita'nın yanında) tüm fotoğrafları kategori / merdiven / fotoğrafçı filtreleriyle gösterir (listelerde küçük önizleme dosyaları kullanılır)
 - Herkes herkesin eklediği yerleri harita ve takvim görünümünde görür
 - Buluşma saati/noktası ve pratik bilgiler (ücret, çalışma saati, izin…), her yerin altında yorumlar
 - Detayda **Paylaş**, **Takvime ekle** (.ics ve Google Takvim); listede "Bu hafta" grubu, aynı güne düşen yerler için "Rotayı aç"
