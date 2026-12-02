@@ -1,4 +1,4 @@
-import { api, identity, isDemo, resizeImage, searchAddress, DEFAULT_CATS } from "./api.js?v=21";
+import { api, identity, isDemo, resizeImage, searchAddress, DEFAULT_CATS } from "./api.js?v=22";
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -516,6 +516,8 @@ async function onDetailClick(e) {
       try { await api.deleteComment(el.dataset.id); await reload(); } catch (x) { showError($("#detail-error"), x.message); }
     });
     else if (act === "edit") { $("#dlg-detail").close(); openPlaceForm(place); }
+    else if (act === "del-place" && !isAdmin() && place.place_photos.some((ph) => !myPhotoIds().has(ph.id)))
+      showError(err, "Bu merdivende başkalarının yüklediği fotoğraflar var; yeri yalnızca yönetici silebilir. Kaydı düzenleyebilir ya da durumunu “İptal” yapabilirsiniz.");
     else if (act === "del-place") armed(el, "Emin misiniz? Tekrar dokunun", async () => {
       try { await api.deletePlace(id); $("#dlg-detail").close(); toast("Yer silindi"); await reload(); } catch (x) { showError($("#detail-error"), x.message); }
     });

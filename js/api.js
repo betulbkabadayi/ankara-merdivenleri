@@ -58,6 +58,7 @@ const ERRORS = {
   KENDI_FOTOGRAF: "Kendi eklediğiniz yerin fotoğraflarına oy veremezsiniz.",
   GECERSIZ_DEGER: "Geçersiz değer.",
   FOTOGRAF_YOK: "Bu fotoğraf artık yok ya da sergi izni verilmemiş.",
+  BASKA_FOTOGRAF_VAR: "Bu merdivende başkalarının yüklediği fotoğraflar var; yeri yalnızca yönetici silebilir. Kaydı düzenleyebilir ya da durumunu “İptal” yapabilirsiniz.",
   add_feedback: "Geri bildirim henüz etkin değil (schema.sql güncellenmeli).",
   list_feedback: "Geri bildirim henüz etkin değil (schema.sql güncellenmeli).",
 };

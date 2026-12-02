@@ -362,6 +362,11 @@ set search_path = public, extensions
 as $$
 begin
   perform public._check_token(p_token);
+  -- Başkalarının fotoğrafı olan bir yeri yalnızca yönetici silebilir (yer silinince fotoğrafları da silinir).
+  if not public._is_admin(p_admin) and exists (
+       select 1 from public.place_photos where place_id = p_id and edit_token_hash <> public._hash(p_token)) then
+    raise exception 'BASKA_FOTOGRAF_VAR';
+  end if;
   delete from public.places
    where id = p_id and (edit_token_hash = public._hash(p_token) or public._is_admin(p_admin));
   if not found then raise exception 'YETKISIZ'; end if;
