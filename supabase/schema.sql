@@ -370,7 +370,10 @@ end $$;
 drop function if exists public.add_photo(text, uuid, text, text);
 drop function if exists public.add_photo(text, uuid, text, text, text, boolean);
 -- Herkes her merdivene fotoğraf ekleyebilir (çekimden sonra). Sınırlar: kişi başına yer başına 10,
--- yer başına 200 fotoğraf, dakikada toplam 40 yükleme. p_admin/p_consent geriye dönük uyumluluk için duruyor.
+-- yer başına 200 fotoğraf; hız sınırı cihaz başına dakikada 30, tüm site için dakikada 400 yükleme
+-- (13 kişi aynı anda yüklerken birbirini engellemesin). p_admin/p_consent geriye dönük uyumluluk için duruyor.
+create index if not exists place_photos_created_idx on public.place_photos (created_at);
+create index if not exists place_photos_token_idx on public.place_photos (edit_token_hash, created_at);
 create or replace function public.add_photo(
   p_token text, p_place_id uuid, p_path text, p_admin text default null,
   p_photographer text default null, p_consent boolean default false, p_code text default null
@@ -383,7 +386,9 @@ begin
   perform public._check_token(p_token);
   if not exists (select 1 from public.places where id = p_place_id) then raise exception 'YER_YOK'; end if;
   if p_path not like p_place_id::text || '/%' then raise exception 'GECERSIZ_YOL'; end if;
-  if (select count(*) from public.place_photos where created_at > now() - interval '1 minute') >= 40 then
+  if (select count(*) from public.place_photos
+       where edit_token_hash = public._hash(p_token) and created_at > now() - interval '1 minute') >= 30
+     or (select count(*) from public.place_photos where created_at > now() - interval '1 minute') >= 400 then
     raise exception 'COK_FAZLA_ISTEK';
   end if;
   if (select count(*) from public.place_photos where place_id = p_place_id and edit_token_hash = public._hash(p_token)) >= 10

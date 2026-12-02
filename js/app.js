@@ -1,4 +1,4 @@
-import { api, identity, isDemo, resizeImage, searchAddress, DEFAULT_CATS } from "./api.js?v=20";
+import { api, identity, isDemo, resizeImage, searchAddress, DEFAULT_CATS } from "./api.js?v=21";
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
