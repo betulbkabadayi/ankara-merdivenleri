@@ -11,7 +11,7 @@ Statik site (GitHub Pages) + Supabase (Postgres + Storage). Giriş yok.
 - Buluşma saati/noktası ve pratik bilgiler (ücret, çalışma saati, izin…), her yerin altında yorumlar
 - Detayda **Paylaş**, **Takvime ekle** (.ics ve Google Takvim); listede "Bu hafta" grubu, aynı güne düşen yerler için "Rotayı aç"
 - **Katılacağım**: ad + soyad ile çekime katılım, katılımcı listesi, vazgeçme
-- Filtre: kategori, durum, tarih, arama, "Katıldıklarım", "Eklediklerim"; CSV dışa aktarma ve tüm veriyi JSON yedek olarak indirme (Yedek)
+- Filtre: kategori, durum, tarih, arama, "Katıldıklarım", "Eklediklerim"; yönetici modunda CSV dışa aktarma ve tüm veriyi JSON yedek olarak indirme (Yedek)
 - Yeni yer eklerken yakında/benzer adlı kayıt varsa uyarı
 - Yönetici modunda **Toplu işlem**: seçilen kayıtları toplu sil / "Çekildi" / "İptal" yap
 - **Sergi** (yönetici modunda; oylama açılınca herkese görünür): gizli oylama (oy veren kaydedilmez, oy hakkını yönetici belirler, kişi kendi yerinin fotoğrafına oy veremez, oylama sürerken çeken kişi ve yer gizli, sıra rastgele), yönetici oylamayı açıp kapatır, Aday/Seçildi işaretler ve seçilenleri CSV indirir. Oy sayılarını yönetici her zaman, diğerleri oylama kapanınca görür

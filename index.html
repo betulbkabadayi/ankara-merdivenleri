@@ -9,7 +9,7 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231f2a37'/%3E%3Cpath d='M6 24h6v-5h6v-5h8' fill='none' stroke='%23f5b942' stroke-width='3'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
         integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
-  <link rel="stylesheet" href="css/style.css?v=24">
+  <link rel="stylesheet" href="css/style.css?v=25">
   <script>
     // Telefonlarda gerçekten görünen alan (adres çubuğu, alt çubuk ve klavye hariç) CSS'e aktarılır.
     (function () {
@@ -36,10 +36,8 @@
       </div>
     </div>
     <div class="top-actions">
-      <button id="btn-gallery" class="btn ghost" aria-label="Fotoğraflar"><span aria-hidden="true">📷</span><span class="lbl"> Fotoğraflar</span></button>
       <button id="btn-expo" class="btn ghost" hidden>Sergi</button>
-      <button id="btn-add-photo" class="btn primary">+ Foto<span class="lbl">ğraf</span></button>
-      <button id="btn-add" class="btn primary">+ Yer<span class="lbl"> Ekle</span></button>
+      <button id="btn-new" class="btn primary" aria-label="Ekle: yeni merdiven ya da çekim fotoğrafı"><span aria-hidden="true" class="plus">+</span><span class="lbl"> Ekle</span></button>
     </div>
   </header>
 
@@ -49,7 +47,9 @@
   <div id="admin-banner" class="banner admin" hidden>Yönetici modu açık: tüm kayıtları düzenleyebilir ve silebilirsiniz.
     <button id="btn-bulk" type="button" class="btn ghost small">Toplu işlem</button>
     <button id="btn-cats-admin" type="button" class="btn ghost small">Kategoriler</button>
-    <button id="btn-fb-admin" type="button" class="btn ghost small">Geri bildirimler</button></div>
+    <button id="btn-fb-admin" type="button" class="btn ghost small">Geri bildirimler</button>
+    <button id="btn-csv" type="button" class="btn ghost small" title="Listeyi CSV olarak indir">CSV</button>
+    <button id="btn-json" type="button" class="btn ghost small" title="Tüm veriyi (yorum ve katılımcılar dahil) yedek olarak indir">Yedek</button></div>
   <div id="bulk-bar" class="banner admin bulk" hidden>
     <span id="bulk-count">0 seçili</span>
     <button id="b-all" type="button" class="btn ghost small">Listedekileri seç</button>
@@ -82,14 +82,13 @@
     </select>
     <label class="check"><input id="f-mine" type="checkbox"> Katıldıklarım</label>
     <label class="check"><input id="f-mine-places" type="checkbox"> Eklediklerim</label>
-    <button id="btn-csv" class="btn ghost" title="Listeyi CSV olarak indir">CSV</button>
-    <button id="btn-json" class="btn ghost" title="Tüm veriyi (yorum ve katılımcılar dahil) yedek olarak indir">Yedek</button>
     </div>
   </section>
 
   <nav class="viewtabs" aria-label="Görünüm">
-    <button class="tab active" data-view="list">Takvim</button>
+    <button class="tab active" data-view="list">Takvim<span class="desk-only"> ve Harita</span></button>
     <button class="tab" data-view="map">Harita</button>
+    <button class="tab" data-view="photos">Fotoğraflar</button>
   </nav>
 
   <main class="layout" data-view="list">
@@ -98,6 +97,7 @@
       <div id="list"></div>
     </section>
     <section id="map-pane" class="pane"><div id="map" role="application" aria-label="Harita"></div></section>
+    <section id="photos-pane" class="pane"><div id="gallery"></div></section>
   </main>
 
   <!-- Yer ekle / düzenle -->
@@ -150,7 +150,7 @@
         <label>Adın *
           <input name="author" maxlength="60" required placeholder="Ad Soyad">
         </label>
-        <p class="muted" id="place-photo-hint"><small>Fotoğrafları çekimden sonra üstteki “+ Foto” düğmesinden ya da merdivenin sayfasından ekleyebilirsiniz.</small></p>
+        <p class="muted" id="place-photo-hint"><small>Fotoğrafları çekimden sonra “+ Ekle” → “Çekim fotoğrafı yükle” ile ya da merdivenin sayfasından ekleyebilirsiniz.</small></p>
         <input name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
         <p id="place-error" class="form-error" role="alert" hidden></p>
       </div>
@@ -166,9 +166,29 @@
     <div id="detail"></div>
   </dialog>
 
-  <!-- Tüm fotoğraflar (filtreli galeri) -->
-  <dialog id="dlg-gallery">
-    <div id="gallery"></div>
+  <!-- + Ekle: ne eklemek istiyorsun? -->
+  <dialog id="dlg-new" aria-labelledby="new-title">
+    <header class="dlg-head"><h2 id="new-title">Ne eklemek istiyorsun?</h2><button type="button" class="x" data-close aria-label="Kapat">×</button></header>
+    <div class="dlg-body newmenu">
+      <button type="button" id="new-place" class="newopt"><span class="ico" aria-hidden="true">📍</span><span><b>Yeni merdiven öner</b><small>Çekim için yer ve tarih belirle</small></span></button>
+      <button type="button" id="new-photo" class="newopt"><span class="ico" aria-hidden="true">📷</span><span><b>Çekim fotoğrafı yükle</b><small>Gittiğin merdivene fotoğraf ekle</small></span></button>
+    </div>
+  </dialog>
+
+  <!-- Adım: bir kez sorulur, tüm formlarda kullanılır -->
+  <dialog id="dlg-me">
+    <form id="form-me" method="dialog" novalidate>
+      <header class="dlg-head"><h2>Adın</h2><button type="button" class="x" data-close aria-label="Kapat">×</button></header>
+      <div class="dlg-body">
+        <p class="muted">Katılım, fotoğraf, yorum ve önerilerde bu ad otomatik yazılır. Yalnızca bu cihazda hatırlanır.</p>
+        <label>Ad Soyad <input name="fullname" maxlength="60" autocomplete="name" placeholder="Ad Soyad"></label>
+        <p id="me-error" class="form-error" role="alert" hidden></p>
+      </div>
+      <footer class="dlg-foot">
+        <button type="button" class="btn ghost" data-close>Vazgeç</button>
+        <button type="submit" class="btn primary">Kaydet</button>
+      </footer>
+    </form>
   </dialog>
 
   <!-- Kategori yönetimi -->
@@ -293,11 +313,11 @@
 
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
-  <footer class="foot"><button id="btn-fb" type="button" class="linklike">Geri bildirim</button> · <button id="btn-admin" type="button" class="linklike">Yönetici girişi</button></footer>
+  <footer class="foot"><button id="btn-me" type="button" class="linklike">👤 Adını yaz</button> · <button id="btn-fb" type="button" class="linklike">Geri bildirim</button> · <button id="btn-admin" type="button" class="linklike">Yönetici girişi</button></footer>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
           integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
   <script src="js/config.js?v=3"></script>
-  <script type="module" src="js/app.js?v=31"></script>
+  <script type="module" src="js/app.js?v=32"></script>
 </body>
 </html>

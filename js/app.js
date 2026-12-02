@@ -46,6 +46,15 @@ const fmtStamp = (s) => new Date(s).toLocaleString("tr-TR", { day: "numeric", mo
 const dirUrl = (p) => `https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lng}`;
 const shareUrl = (p) => location.origin + location.pathname + "#yer=" + p.id;
 const profileName = () => { const p = identity.profile(); return p.author || [p.first, p.last].filter(Boolean).join(" "); };
+// Ad bir kez girilir, tüm formlarda kullanılır. Katılım formu için son kelime soyad sayılır.
+const splitName = (full) => { const w = String(full || "").trim().split(/\s+/).filter(Boolean); return w.length > 1 ? { first: w.slice(0, -1).join(" "), last: w[w.length - 1] } : { first: w[0] || "", last: "" }; };
+function rememberName(full) {
+  full = String(full || "").trim().replace(/\s+/g, " ");
+  if (full.length < 2) return;
+  identity.setProfile({ ...identity.profile(), author: full, ...splitName(full) });
+  updateMeUi();
+}
+function updateMeUi() { const n = profileName(); $("#btn-me").textContent = n ? `👤 ${n} · değiştir` : "👤 Adını yaz"; }
 
 // ---- Takvim (.ics / Google Takvim) ve paylaşma
 // Türkiye yıl boyu UTC+3 olduğundan saatli etkinlikler UTC'ye sabit farkla çevrilir.
@@ -165,6 +174,7 @@ function render(fit = false) {
   const list = filtered();
   renderMap(list, fit);
   renderList(list);
+  if (state.view === "photos") renderGallery();
 }
 
 function renderMap(list, fit) {
@@ -186,17 +196,23 @@ function cardHtml(p) {
   const dd = p.planned_date && p.status === "onerildi" ? daysUntil(p.planned_date) : -1;
   const soon = dd >= 0 && dd <= 7 ? (dd === 0 ? "Bugün" : dd === 1 ? "Yarın" : `${dd} gün sonra`) : "";
   const sel = state.bulk && state.sel.has(p.id);
-  return `<button class="card ${p.status === "iptal" ? "iptal" : ""} ${sel ? "selected" : ""}" style="border-left-color:${catColor(p.category)}" data-id="${esc(p.id)}">
+  const photos = p.place_photos || [];
+  // Kapak: en son yüklenen fotoğrafın küçük önizlemesi (yoksa özgün dosya)
+  const cover = photos.length ? photos.reduce((a, b) => ((b.created_at || "") > (a.created_at || "") ? b : a)) : null;
+  return `<button class="card ${cover ? "has-cover" : ""} ${p.status === "iptal" ? "iptal" : ""} ${sel ? "selected" : ""}" style="border-left-color:${catColor(p.category)}" data-id="${esc(p.id)}">
+    <div class="cbody">
     <div class="t">${state.bulk ? `<span class="selbox" aria-hidden="true">${sel ? "☑" : "☐"}</span>` : ""}${esc(p.name)}</div>
     <div class="m">
       ${soon ? `<span class="badge soon">${esc(soon)}</span>` : ""}
       ${p.meet_time ? `<span>🕙 ${esc(hhmm(p.meet_time))}</span>` : ""}
       <span>${esc(catLabel(p.category))}${p.district ? " · " + esc(p.district) : ""}</span>
       <span>👥 ${esc(cap)} katılımcı</span>
-      <span>${esc(p.author_name)}</span>
+      ${photos.length ? `<span>📷 ${photos.length} fotoğraf</span>` : ""}
+      <span>Öneren: ${esc(p.author_name)}</span>
       ${p.status !== "onerildi" ? `<span class="badge ${esc(p.status)}">${esc(STATUS[p.status])}</span>` : ""}
       ${mine ? `<span class="badge mine">Eklediğim</span>` : ""}
-    </div></button>`;
+    </div></div>
+    ${cover ? `<img class="cover" src="${esc(api.thumbUrl(cover.path))}" onerror="this.onerror=null;this.src='${esc(api.photoUrl(cover.path))}'" alt="" loading="lazy">` : ""}</button>`;
 }
 
 function renderList(list) {
@@ -398,7 +414,7 @@ async function submitPlace(e) {
     let id;
     try { id = await api.addPlace(d, code); }
     catch (err) { if (/Davet kodu/.test(err.message)) identity.setCode(""); throw err; }
-    identity.setProfile({ ...identity.profile(), author: d.author });
+    rememberName(d.author);
     $("#dlg-place").close();
     toast("Yer eklendi, teşekkürler!");
     await reload();
@@ -421,6 +437,7 @@ function renderDetail(id) {
   const full = p.max_attendees && n >= p.max_attendees;
   const joined = p.attendees.some((a) => myAtt.has(a.id)); // bu cihazdan zaten katılım var
   const myCount = p.place_photos.filter((ph) => myPhotoIds().has(ph.id)).length, canAdd = myCount < MAX_PHOTOS;
+  const past = p.status === "cekildi" || (!!p.planned_date && p.planned_date < todayStr()); // çekim yapılmış / tarihi geçmiş
   const photos = p.place_photos.map((ph) => {
     const url = api.photoUrl(ph.path);
     const img = `<img src="${esc(api.thumbUrl(ph.path))}" onerror="this.onerror=null;this.src=this.dataset.zoom" alt="${esc(p.name)} fotoğrafı" title="${esc(ph.photographer && !hideNames() ? "Fotoğraf: " + ph.photographer : "")}" data-zoom="${esc(url)}" loading="lazy">`;
@@ -455,8 +472,8 @@ function renderDetail(id) {
         ${p.address ? `<dt>Adres / tarif</dt><dd>${esc(p.address)}</dd>` : ""}
         ${p.info ? `<dt>Pratik bilgi</dt><dd>${esc(p.info).replace(/\n/g, "<br>")}</dd>` : ""}
         ${p.notes ? `<dt>Not</dt><dd>${esc(p.notes).replace(/\n/g, "<br>")}</dd>` : ""}
-        <dt>Ekleyen</dt><dd>${esc(p.author_name)}</dd>
-        <dt>Konum</dt><dd><a href="${esc(dir)}" target="_blank" rel="noopener">Yol tarifi al</a> · ${p.lat.toFixed(5)}, ${p.lng.toFixed(5)}</dd>
+        <dt>Öneren</dt><dd>${esc(p.author_name)}</dd>
+        <dt>Konum</dt><dd><a href="${esc(dir)}" target="_blank" rel="noopener">Yol tarifi al</a></dd>
       </dl>
       <div class="quick">
         <button type="button" class="btn ghost" data-act="share">Paylaş</button>
@@ -465,19 +482,20 @@ function renderDetail(id) {
       </div>
       <div class="section-title">Katılacaklar (${n}${p.max_attendees ? "/" + p.max_attendees : ""})</div>
       ${n ? `<ul class="people">${people}</ul>` : `<p class="muted">Henüz kimse katılmadı.</p>`}
-      ${canAdd ? `<div class="add-photos">
-        <div class="section-title">Çekimden fotoğraf ekle</div>
+      ${canAdd && !past ? `<div class="add-photos">
+        <div class="section-title">Fotoğraf ekle</div>
         <p class="muted"><small>Bu merdivende çektiğiniz fotoğrafları ekleyin; herkes ekleyebilir. Bir merdivene en fazla ${MAX_PHOTOS} fotoğraf ekleyebilirsiniz (şu an ${myCount}).</small></p>
-        <div><button type="button" class="btn primary" data-act="add-photo">+ Fotoğraf ekle</button></div></div>` : ""}
+        <div><button type="button" class="btn ghost" data-act="add-photo">📷 Fotoğraf yükle</button></div></div>` : ""}
       ${commentsHtml}
-      ${mineP ? "" : `<p class="muted"><small>Düzenleme ve silme yalnızca kaydı ekleyen cihazdan veya yönetici modundan yapılabilir.</small></p>`}
       <p id="detail-error" class="form-error" role="alert" hidden></p>
     </div>
     <footer class="dlg-foot">
       ${mineP ? `<button type="button" class="btn danger" data-act="del-place">Sil</button><button type="button" class="btn ghost" data-act="edit">Düzenle</button>` : ""}
-      ${joined
-        ? `<button type="button" class="btn ghost" data-act="leave-mine">Katılmayacağım</button>`
-        : `<button type="button" class="btn primary" data-act="join" ${full || p.status === "iptal" ? "disabled" : ""}>${full ? "Kontenjan dolu" : "Katılacağım"}</button>`}
+      ${past
+        ? (p.status === "iptal" ? "" : `<button type="button" class="btn primary" data-act="add-photo" ${canAdd ? "" : "disabled"}>${canAdd ? `📷 Fotoğraf yükle${myCount ? ` (${myCount}/${MAX_PHOTOS})` : ""}` : "Fotoğraf sınırına ulaştınız"}</button>`)
+        : joined
+          ? `<button type="button" class="btn ghost" data-act="leave-mine">Katılmayacağım</button>`
+          : `<button type="button" class="btn primary" data-act="join" ${full || p.status === "iptal" ? "disabled" : ""}>${full ? "Kontenjan dolu" : "Katılacağım"}</button>`}
     </footer>`;
 }
 
@@ -507,7 +525,7 @@ async function onDetailClick(e) {
         if (code === null) return;
         try { await api.addComment(id, name, body, code); }
         catch (x) { if (/Davet kodu/.test(x.message)) identity.setCode(""); throw x; }
-        identity.setProfile({ ...identity.profile(), author: name });
+        rememberName(name);
         $("#comment-body").value = "";
         toast("Yorum eklendi"); await reload();
       } finally { el.disabled = false; }
@@ -569,7 +587,7 @@ async function submitPhotos(e) {
   if (!photoRoom()) return showError(err, "Bir merdivene en fazla " + MAX_PHOTOS + " fotoğraf ekleyebilirsiniz.");
   if (!f.consent.checked) return showError(err, "Fotoğraf eklemek için sergide gösterilmesine izin vermeniz gerekiyor. Kutuyu işaretleyin.");
   const code = await ensureCode(); if (code === null) return;
-  identity.setProfile({ ...identity.profile(), author: name });
+  rememberName(name);
   const files = pendingFiles.slice(0, photoRoom());
   btn.disabled = true;
   let failed = 0, lastErr = "";
@@ -593,7 +611,7 @@ let rsvpPlace = null;
 function openRsvp(place) {
   rsvpPlace = place;
   const f = $("#form-rsvp"); f.reset(); hideError($("#rsvp-error"));
-  const p = identity.profile(); f.first.value = p.first || ""; f.last.value = p.last || "";
+  const p = identity.profile().first ? identity.profile() : splitName(profileName()); f.first.value = p.first || ""; f.last.value = p.last || "";
   $("#rsvp-place").textContent = `${place.name} · ${fmtShort(place.planned_date)}`;
   $("#dlg-rsvp").showModal();
 }
@@ -609,7 +627,7 @@ async function submitRsvp(e) {
     if (code === null) return;
     try { await api.addAttendee(rsvpPlace.id, first, last, code); }
     catch (err) { if (/Davet kodu/.test(err.message)) identity.setCode(""); throw err; }
-    identity.setProfile({ ...identity.profile(), first, last });
+    rememberName(first + " " + last);
     $("#dlg-rsvp").close(); toast("Katılımın kaydedildi, görüşürüz!");
     await reload();
   } catch (err) { showError(errBox, err.message); }
@@ -684,7 +702,7 @@ async function submitFeedback(e) {
   const body = f.body.value.trim();
   if (body.length < 3) return showError(err, "Lütfen birkaç kelimeyle yazın.");
   btn.disabled = true;
-  try { await api.addFeedback(f.author.value.trim(), body); }
+  try { await api.addFeedback(f.author.value.trim(), body); rememberName(f.author.value); }
   catch (x) { return showError(err, x.message); }
   finally { btn.disabled = false; }
   $("#dlg-fb").close(); toast("Teşekkürler, geri bildiriminiz iletildi");
@@ -816,13 +834,13 @@ async function onCatsClick(e) {
 const gal = { cat: "", place: "", by: "", mine: false, sort: "new", limit: 48 };
 const allPhotos = () => state.places.flatMap((p) => (p.place_photos || []).map((ph) => ({ ...ph, place: p })));
 
-async function openGallery() {
-  gal.limit = 48;
-  $("#gallery").innerHTML = `<header class="dlg-head"><h2>Fotoğraflar</h2><button type="button" class="x" data-close aria-label="Kapat">×</button></header><div class="dlg-body"><p class="muted">Yükleniyor…</p></div>`;
-  $("#dlg-gallery").showModal();
-  await reload(false, true);
-  if (api.ext2) { const vi = await api.votingInfo(); expo.open = vi.open; updateExpoUi(); }
+// Fotoğraflar sekmesine geçildiğinde: oylama durumu (çeken adı gizli mi) tazelenir, galeri çizilir
+async function showGallery() {
   renderGallery();
+  if (api.ext2) {
+    const vi = await api.votingInfo();
+    if (vi.open !== expo.open) { expo.open = vi.open; updateExpoUi(); if (state.view === "photos") renderGallery(); }
+  }
 }
 
 function renderGallery() {
@@ -848,10 +866,10 @@ function renderGallery() {
         ${blind || !x.photographer ? "" : `<span>📷 ${esc(x.photographer)}</span>`}
         ${x.created_at ? `<span class="muted">${esc(fmtShort(x.created_at.slice(0, 10)))}</span>` : ""}
       </figcaption></figure>`;
-  const sc = $("#gallery .dlg-body")?.scrollTop || 0;
+  const pane = $("#photos-pane"), sc = pane.scrollTop;
   $("#gallery").innerHTML = `
-    <header class="dlg-head"><h2>Fotoğraflar</h2><button type="button" class="x" data-close aria-label="Kapat">×</button></header>
-    <div class="dlg-body">
+    <div class="gal-body">
+      <div class="gal-head"><h2>Fotoğraflar</h2><button type="button" class="btn primary" data-act="gal-upload">📷 Fotoğraf yükle</button></div>
       <div class="gal-filters">
         <select data-gf="cat" aria-label="Kategori"><option value="">Tüm kategoriler</option>${catOpts.map((c) => option(c.id, catLabel(c.id), gal.cat)).join("")}</select>
         <select data-gf="place" aria-label="Merdiven"><option value="">Tüm merdivenler</option>${placesWith.map((p) => option(p.id, p.name, gal.place)).join("")}</select>
@@ -860,10 +878,10 @@ function renderGallery() {
         <label class="check"><input type="checkbox" data-gf="mine" ${gal.mine ? "checked" : ""}> Benim fotoğraflarım</label>
       </div>
       <div class="count">${list.length} fotoğraf${all.length !== list.length ? ` (toplam ${all.length})` : ""}</div>
-      ${shown.length ? `<div class="pgrid">${shown.map(card).join("")}</div>` : `<p class="muted">${all.length ? "Filtreye uyan fotoğraf yok." : "Henüz fotoğraf eklenmemiş. Bir merdivenin sayfasından çektiğiniz fotoğrafları ekleyebilirsiniz."}</p>`}
+      ${shown.length ? `<div class="pgrid">${shown.map(card).join("")}</div>` : `<p class="muted">${all.length ? "Filtreye uyan fotoğraf yok." : "Henüz fotoğraf eklenmemiş. Çekimden sonra yukarıdaki “Fotoğraf yükle” ile ekleyebilirsiniz."}</p>`}
       ${list.length > shown.length ? `<button type="button" class="btn ghost" data-act="gal-more">Daha fazla göster (${list.length - shown.length})</button>` : ""}
     </div>`;
-  $("#gallery .dlg-body").scrollTop = sc;
+  pane.scrollTop = sc;
 }
 
 // ------------------------------------------------------------------ fotoğraf önizleme (aynı sayfada)
@@ -1011,14 +1029,27 @@ function exportCsv() {
 }
 
 // ------------------------------------------------------------------ olaylar
+// Geniş ekranda takvim ve harita yan yana durur (tek sekme: "Takvim ve Harita"); telefonda ayrı sekmelerdir.
+const isWide = () => !matchMedia("(max-width: 800px)").matches;
 function setView(v) {
-  state.view = v; $(".layout").dataset.view = v;
-  $$(".tab").forEach((t) => t.classList.toggle("active", t.dataset.view === v));
-  if (v === "map") setTimeout(() => map.invalidateSize(), 50);
+  state.view = v; $(".layout").dataset.view = v; document.body.dataset.view = v;
+  const shown = isWide() && v === "map" ? "list" : v;
+  $$(".tab").forEach((t) => { const on = t.dataset.view === shown; t.classList.toggle("active", on); t.setAttribute("aria-selected", String(on)); });
+  if (v !== "photos") setTimeout(() => map.invalidateSize(), 50);
+  else showGallery();
 }
 
 function bind() {
-  $("#btn-add").onclick = () => openPlaceForm();
+  $("#btn-new").onclick = () => $("#dlg-new").showModal();
+  $("#new-place").onclick = () => { $("#dlg-new").close(); openPlaceForm(); };
+  $("#new-photo").onclick = () => { $("#dlg-new").close(); openPhotoForm(); };
+  $("#btn-me").onclick = () => { const f = $("#form-me"); f.fullname.value = profileName(); hideError($("#me-error")); $("#dlg-me").showModal(); };
+  $("#form-me").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const n = e.target.fullname.value.trim();
+    if (n.length < 2) return showError($("#me-error"), "Adınızı yazın (en az 2 harf).");
+    rememberName(n); $("#dlg-me").close(); toast("Adınız kaydedildi");
+  });
   $("#btn-csv").onclick = exportCsv;
   $("#btn-json").onclick = exportJson;
   $("#btn-expo").onclick = openExpo;
@@ -1065,7 +1096,6 @@ function bind() {
     const c = e.target.closest(".chip"); if (!c) return;
     state.cat = c.dataset.cat; renderCatChips(); render(true);
   });
-  $("#btn-gallery").onclick = openGallery;
   $("#gallery").addEventListener("change", (e) => {
     const k = e.target.dataset.gf; if (!k) return;
     gal[k] = k === "mine" ? e.target.checked : e.target.value; gal.limit = 48; renderGallery();
@@ -1074,6 +1104,7 @@ function bind() {
     const el = e.target.closest("[data-act]"); if (!el) return;
     if (el.dataset.act === "gal-more") { gal.limit += 48; renderGallery(); }
     else if (el.dataset.act === "gal-place") openDetail(el.dataset.id);
+    else if (el.dataset.act === "gal-upload") openPhotoForm(gal.place);
   });
   $("#btn-cats").onclick = openCats;
   $("#btn-cats-admin").onclick = openCats;
@@ -1106,7 +1137,6 @@ function bind() {
 
   $("#detail").addEventListener("click", onDetailClick);
   $("#form-place").addEventListener("submit", submitPlace);
-  $("#btn-add-photo").onclick = () => openPhotoForm();
   $("#form-photo").addEventListener("submit", submitPhotos);
   $("#form-photo").place.addEventListener("change", updatePhotoQuota);
   $("#form-rsvp").addEventListener("submit", submitRsvp);
@@ -1178,7 +1208,7 @@ function bind() {
 (async function main() {
   $("#demo-banner").hidden = !isDemo;
   updateAdminUi();
-  initMap(); bind();
+  initMap(); bind(); updateMeUi(); setView(state.view);
   const info = await api.init(); state.codeRequired = info.codeRequired;
   if (api.ext2) { const vi = await api.votingInfo(); expo.open = vi.open; expo.limit = vi.limit; }
   updateExpoUi();

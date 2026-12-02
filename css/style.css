@@ -165,7 +165,7 @@ label small, .label small { font-weight: 400; }
   #f-status { grid-column: 1; grid-row: 1; }
   #f-when { grid-column: 2; grid-row: 1; }
   .filters-extra .check { grid-column: 3; grid-row: 1; font-size: 13px; flex-direction: row; white-space: nowrap; }
-  #btn-csv { grid-column: 1 / -1; grid-row: 2; }
+  .filters-extra #btn-csv { grid-column: 1 / -1; grid-row: 2; }
   .toolbar select { width: 100%; min-width: 0; padding: 5px 6px; }
   .banner { padding: 6px 12px; font-size: 12px; }
   /* iOS/Android: 16px altındaki yazı boyutu, kutuya dokununca sayfayı otomatik yakınlaştırır */
@@ -173,7 +173,7 @@ label small, .label small { font-weight: 400; }
   .btn { min-height: 44px; }
   .btn.small { min-height: 40px; }
   .chip { min-height: 40px; }
-  #btn-csv, .toolbar input[type=search], .toolbar select { min-height: 44px; }
+  .filters-extra #btn-csv, .toolbar input[type=search], .toolbar select { min-height: 44px; }
   .tab { min-height: 46px; }
   .card { padding: 13px 14px; }
   .x { width: 44px; height: 44px; }
@@ -215,11 +215,11 @@ label small, .label small { font-weight: 400; }
   .toolbar { grid-template-columns: auto minmax(0, 1fr) auto; padding: 4px 10px; }
   .toolbar .chips { grid-column: 1; grid-row: 1; display: flex; }
   .chip { min-height: 36px; padding: 4px 10px; }
-  .toolbar input[type=search], .filter-toggle, .toolbar select, #btn-csv { min-height: 36px; }
+  .toolbar input[type=search], .filter-toggle, .toolbar select, .filters-extra #btn-csv { min-height: 36px; }
   .toolbar input[type=search] { grid-column: 2; grid-row: 1; }
   .filter-toggle { grid-column: 3; grid-row: 1; }
   .filters-extra { grid-row: 2; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto auto; }
-  #btn-csv { grid-column: 4; grid-row: 1; }
+  .filters-extra #btn-csv { grid-column: 4; grid-row: 1; }
   .tab { min-height: 36px; padding: 6px; }
   .foot { padding: 4px 14px; padding-bottom: max(4px, env(safe-area-inset-bottom)); }
   .banner { padding: 3px 12px; }
@@ -294,7 +294,7 @@ label.check.consent input { flex: none; margin-top: 2px; }
   .filters-extra label.check:nth-of-type(1) { grid-column: 1; grid-row: 2; }
   .filters-extra label.check:nth-of-type(2) { grid-column: 2; grid-row: 2; }
   .filters-extra .check { white-space: normal; min-height: 44px; font-size: 14px; }
-  #btn-csv { grid-column: 1; grid-row: 3; }
+  .filters-extra #btn-csv { grid-column: 1; grid-row: 3; }
   #btn-json { grid-column: 2; grid-row: 3; }
 }
 
@@ -308,7 +308,7 @@ label.check.consent input { flex: none; margin-top: 2px; }
   .filters-extra label.check:nth-of-type(1) { grid-column: 3; grid-row: 1; }
   .filters-extra label.check:nth-of-type(2) { grid-column: 4; grid-row: 1; }
   .filters-extra .check { min-height: 36px; white-space: nowrap; }
-  #btn-csv { grid-column: 5; grid-row: 1; }
+  .filters-extra #btn-csv { grid-column: 5; grid-row: 1; }
   #btn-json { grid-column: 6; grid-row: 1; }
 }
 
@@ -383,3 +383,50 @@ dialog#dlg-gallery { width: min(980px, calc(100vw - 20px)); }
 }
 /* Dokunmatik: önizleme/silme çarpısı büyük ve kolay vurulur */
 @media (pointer: coarse) { .thumb button { width: 36px; height: 36px; font-size: 20px; top: 2px; right: 2px; } }
+
+/* ---- Görünüm sekmeleri: Takvim · Harita · Fotoğraflar
+   Geniş ekranda takvim ve harita yan yana (tek sekme), Fotoğraflar ayrı sekme. */
+.viewtabs { display: flex; }
+.desk-only { display: none; }
+@media (min-width: 801px) {
+  .viewtabs { padding: 0 8px; }
+  .tab { flex: none; padding: 9px 16px; }
+  .tab[data-view=map] { display: none; }
+  .desk-only { display: inline; }
+}
+#photos-pane { display: none; }
+.layout[data-view=photos] { display: block; }
+.layout[data-view=photos] #list-pane, .layout[data-view=photos] #map-pane { display: none; }
+.layout[data-view=photos] #photos-pane { display: block; height: 100%; overflow-y: auto; overscroll-behavior: contain; padding: 12px 14px 90px; }
+body[data-view=photos] .toolbar { display: none; }
+.gal-body { display: flex; flex-direction: column; gap: 12px; max-width: 1200px; margin: 0 auto; }
+.gal-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.gal-head h2 { font-size: 18px; }
+
+/* ---- "+ Ekle" seçim penceresi */
+dialog#dlg-new { width: min(440px, calc(100vw - 20px)); }
+.newmenu { gap: 10px; }
+.newopt {
+  display: flex; align-items: center; gap: 14px; width: 100%; text-align: left; cursor: pointer;
+  border: 1px solid var(--line); border-radius: 14px; background: #fff; padding: 14px 16px; font: inherit; color: var(--ink);
+}
+.newopt:hover, .newopt:focus-visible { border-color: var(--accent); background: #fffaf0; }
+.newopt .ico { font-size: 26px; line-height: 1; flex: none; }
+.newopt b { display: block; font-size: 16px; }
+.newopt small { display: block; color: var(--muted); font-size: 13px; margin-top: 2px; }
+
+/* ---- Kart kapağı: çekimi yapılmış merdivenin son fotoğrafı */
+.card.has-cover { display: flex; align-items: center; gap: 10px; }
+.card .cbody { flex: 1; min-width: 0; }
+.card .cover { flex: none; width: 64px; height: 64px; border-radius: 10px; object-fit: cover; background: #eee; }
+
+/* ---- Telefonda "+ Ekle": sağ altta yuvarlak düğme (başparmak bölgesi) */
+@media (max-width: 800px) {
+  #btn-new {
+    position: fixed; right: 16px; bottom: calc(54px + env(safe-area-inset-bottom)); z-index: 1100;
+    width: 58px; height: 58px; min-height: 58px; padding: 0; border-radius: 50%;
+    box-shadow: 0 4px 14px rgba(0,0,0,.3); font-size: 30px; line-height: 1; justify-content: center;
+  }
+  #btn-new .lbl { display: none; }
+  #list-pane { padding-bottom: 90px; }
+}
