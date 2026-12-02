@@ -348,8 +348,8 @@ dialog#dlg-lightbox[open] {
   .toolbar .chips::-webkit-scrollbar { display: none; }
   .toolbar .chips .chip { flex: 0 0 auto; padding: 5px 14px; }
 }
-#cats { display: flex; flex-direction: column; min-width: 0; max-height: calc(100dvh - 20px); }
-@media (max-width: 800px) { #cats { max-height: calc(var(--app-h, 100dvh) - 16px); } }
+#cats, #fb-list { display: flex; flex-direction: column; min-width: 0; max-height: calc(100dvh - 20px); }
+@media (max-width: 800px) { #cats, #fb-list { max-height: calc(var(--app-h, 100dvh) - 16px); } }
 input[type=color] { padding: 2px 4px; min-height: 40px; cursor: pointer; }
 .cat-kids { display: flex; flex-wrap: wrap; gap: 6px 14px; }
 .cat-kids .check { white-space: normal; }

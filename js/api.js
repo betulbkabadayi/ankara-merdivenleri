@@ -58,6 +58,8 @@ const ERRORS = {
   KENDI_FOTOGRAF: "Kendi eklediğiniz yerin fotoğraflarına oy veremezsiniz.",
   GECERSIZ_DEGER: "Geçersiz değer.",
   FOTOGRAF_YOK: "Bu fotoğraf artık yok ya da sergi izni verilmemiş.",
+  add_feedback: "Geri bildirim henüz etkin değil (schema.sql güncellenmeli).",
+  list_feedback: "Geri bildirim henüz etkin değil (schema.sql güncellenmeli).",
 };
 function friendly(msg) {
   for (const k of Object.keys(ERRORS)) if (msg && msg.includes(k)) return new Error(ERRORS[k]);
@@ -229,6 +231,9 @@ const remote = {
     await this.rpc("remove_attendee", { p_token: identity.token(), p_id: id, p_admin: identity.admin() || null });
     identity.removeMine("attendees", id);
   },
+  addFeedback(author, body) { return this.rpc("add_feedback", { p_token: identity.token(), p_author: author || null, p_body: body }); },
+  listFeedback() { return this.rpc("list_feedback", { p_admin: identity.admin() || null }); },
+  deleteFeedback(id) { return this.rpc("delete_feedback", { p_admin: identity.admin() || null, p_id: id }); },
   photoUrl: (path) => `${cfg.SUPABASE_URL}/storage/v1/object/public/place-photos/${path}`,
   thumbUrl: (path) => `${cfg.SUPABASE_URL}/storage/v1/object/public/place-photos/${thumbPath(path)}`,
 };
@@ -355,6 +360,13 @@ const demo = {
     const db = this.db(); db.attendees = db.attendees.filter((x) => x.id !== id);
     this.save(db); identity.removeMine("attendees", id);
   },
+  async addFeedback(author, body) {
+    const db = this.db(); db.feedback = db.feedback || [];
+    db.feedback.unshift({ id: uuid(), author_name: author?.trim() || null, body: body.trim(), created_at: new Date().toISOString() });
+    this.save(db);
+  },
+  async listFeedback() { return this.db().feedback || []; },
+  async deleteFeedback(id) { const db = this.db(); db.feedback = (db.feedback || []).filter((x) => x.id !== id); this.save(db); },
   photoUrl: (path) => path,
   thumbUrl: (path) => path,
 };
@@ -390,6 +402,9 @@ export const api = {
   deletePhoto: (id) => impl.deletePhoto(id),
   addAttendee: (pid, f, l, code) => impl.addAttendee(pid, f, l, code),
   removeAttendee: (id) => impl.removeAttendee(id),
+  addFeedback: (a, b) => impl.addFeedback(a, b),
+  listFeedback: () => impl.listFeedback(),
+  deleteFeedback: (id) => impl.deleteFeedback(id),
   photoUrl: (p) => impl.photoUrl(p),
   thumbUrl: (p) => impl.thumbUrl(p),
 };

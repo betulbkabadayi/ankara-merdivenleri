@@ -1,4 +1,4 @@
-import { api, identity, isDemo, resizeImage, searchAddress, DEFAULT_CATS } from "./api.js?v=19";
+import { api, identity, isDemo, resizeImage, searchAddress, DEFAULT_CATS } from "./api.js?v=20";
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -647,6 +647,34 @@ async function submitAdmin(e) {
   identity.setAdmin(token); $("#dlg-admin").close(); updateAdminUi(); render(); toast("Yönetici modu açık");
 }
 
+// ------------------------------------------------------------------ geri bildirim
+function openFeedback() {
+  const f = $("#form-fb"); f.reset(); hideError($("#fb-error"));
+  f.author.value = profileName();
+  $("#dlg-fb").showModal();
+}
+async function submitFeedback(e) {
+  e.preventDefault();
+  const f = e.target, err = $("#fb-error"), btn = $("#fb-submit");
+  if (f.website.value) return; // honeypot
+  const body = f.body.value.trim();
+  if (body.length < 3) return showError(err, "Lütfen birkaç kelimeyle yazın.");
+  btn.disabled = true;
+  try { await api.addFeedback(f.author.value.trim(), body); }
+  catch (x) { return showError(err, x.message); }
+  finally { btn.disabled = false; }
+  $("#dlg-fb").close(); toast("Teşekkürler, geri bildiriminiz iletildi");
+}
+async function openFeedbackList() {
+  const box = $("#fb-list");
+  const head = `<header class="dlg-head"><h2>Geri bildirimler</h2><button type="button" class="x" data-close aria-label="Kapat">×</button></header>`;
+  if (!$("#dlg-fb-list").open) { box.innerHTML = head + `<div class="dlg-body"><p class="muted">Yükleniyor…</p></div>`; $("#dlg-fb-list").showModal(); }
+  let rows;
+  try { rows = await api.listFeedback(); }
+  catch (x) { box.innerHTML = head + `<div class="dlg-body"><p class="form-error">${esc(x.message)}</p></div>`; return; }
+  box.innerHTML = head + `<div class="dlg-body">${rows.length ? `<ul class="comments">${rows.map((r) => `<li><div class="ch"><b>${esc(r.author_name || "İsimsiz")}</b> <span class="muted">${esc(fmtStamp(r.created_at))}</span><button type="button" data-act="fb-del" data-id="${esc(r.id)}" aria-label="Sil">×</button></div><div>${esc(r.body).replace(/\n/g, "<br>")}</div></li>`).join("")}</ul>` : `<p class="muted">Henüz geri bildirim yok.</p>`}</div>`;
+}
+
 // ------------------------------------------------------------------ CSV
 // ------------------------------------------------------------------ kategori filtresi, seçimi ve yönetimi
 function renderCatChips() {
@@ -1000,6 +1028,15 @@ function bind() {
   };
   $("#btn-admin").onclick = onAdminClick;
   $("#form-admin").addEventListener("submit", submitAdmin);
+  $("#btn-fb").onclick = openFeedback;
+  $("#form-fb").addEventListener("submit", submitFeedback);
+  $("#btn-fb-admin").onclick = openFeedbackList;
+  $("#fb-list").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-act=fb-del]"); if (!b) return;
+    armed(b, "Sil?", async () => {
+      try { await api.deleteFeedback(b.dataset.id); openFeedbackList(); } catch (x) { toast(x.message, true); }
+    });
+  });
   $("#cat-chips").addEventListener("click", (e) => {
     const c = e.target.closest(".chip"); if (!c) return;
     state.cat = c.dataset.cat; renderCatChips(); render(true);

@@ -627,6 +627,47 @@ begin
   if not found then raise exception 'FOTOGRAF_YOK'; end if;
 end $$;
 
+-- ---------------------------------------------------------------- geri bildirim
+-- Herkes kısa bir not bırakabilir (ad isteğe bağlı); yalnızca yönetici okur ve siler.
+create table if not exists public.feedback (
+  id          uuid primary key default gen_random_uuid(),
+  author_name text check (char_length(author_name) <= 60),
+  body        text not null check (char_length(body) between 3 and 1000),
+  created_at  timestamptz not null default now()
+);
+alter table public.feedback enable row level security;
+revoke all on public.feedback from anon, authenticated;
+
+create or replace function public.add_feedback(p_token text, p_author text, p_body text)
+returns void language plpgsql security definer
+set search_path = public, extensions
+as $$
+begin
+  perform public._check_token(p_token);
+  if (select count(*) from public.feedback where created_at > now() - interval '1 minute') >= 10 then
+    raise exception 'COK_FAZLA_ISTEK';
+  end if;
+  insert into public.feedback (author_name, body) values (nullif(btrim(p_author), ''), btrim(p_body));
+end $$;
+
+create or replace function public.list_feedback(p_admin text)
+returns setof public.feedback language plpgsql security definer
+set search_path = public, extensions
+as $$
+begin
+  if not public._is_admin(p_admin) then raise exception 'YETKISIZ'; end if;
+  return query select * from public.feedback order by created_at desc limit 500;
+end $$;
+
+create or replace function public.delete_feedback(p_admin text, p_id uuid)
+returns void language plpgsql security definer
+set search_path = public, extensions
+as $$
+begin
+  if not public._is_admin(p_admin) then raise exception 'YETKISIZ'; end if;
+  delete from public.feedback where id = p_id;
+end $$;
+
 revoke execute on all functions in schema public from public, anon, authenticated;
 grant execute on function
   public.code_required(), public.check_code(text), public.check_admin(text),
@@ -643,7 +684,8 @@ grant execute on function
   public.my_votes(text), public.vote_counts(text), public.set_photo_exhibit(text, uuid, text),
   public.delete_photo(text, uuid, text),
   public.add_attendee(text, text, uuid, text, text),
-  public.remove_attendee(text, uuid, text)
+  public.remove_attendee(text, uuid, text),
+  public.add_feedback(text, text, text), public.list_feedback(text), public.delete_feedback(text, uuid)
 to anon, authenticated;
 
 -- ---------------------------------------------------------------- fotoğraf deposu
