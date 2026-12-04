@@ -456,3 +456,11 @@ details.help[open] > summary { border-bottom: 1px solid var(--line); margin-bott
 details.help p, details.help ul, details.help ol { margin: 0 0 10px; font-size: 14px; line-height: 1.5; }
 details.help ul, details.help ol { padding-left: 20px; }
 details.help li { margin-bottom: 4px; }
+
+/* Kılavuz resimleri */
+.shot { margin: 4px 0 14px; }
+.shot img { display: block; width: 100%; max-width: 360px; height: auto; margin: 0 auto; border-radius: 18px; box-shadow: var(--shadow); background: #f4f1ea; }
+.shot figcaption { font-size: 13px; color: var(--ink-2); margin-top: 8px; }
+.shot .legend { list-style: none; counter-reset: lg; margin: 0; padding: 0; }
+.shot .legend li { counter-increment: lg; position: relative; padding: 2px 0 2px 28px; line-height: 1.4; }
+.shot .legend li::before { content: counter(lg); position: absolute; left: 0; top: 2px; width: 20px; height: 20px; border-radius: 50%; background: #e11d48; color: #fff; font-weight: 700; font-size: 12px; display: flex; align-items: center; justify-content: center; }

@@ -1,0 +1,25 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 360 420' width='360' height='420' role='img' aria-label='+ Ekle menüsü' font-family='-apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif'>
+<defs><clipPath id='c'><rect width='360' height='420' rx='18'/></clipPath><filter id='s' x='-20%' y='-20%' width='140%' height='140%'><feDropShadow dx='0' dy='2' stdDeviation='3' flood-opacity='.25'/></filter></defs>
+<g clip-path='url(#c)'><rect width='360' height='420' fill='#f4f1ea'/>
+<rect width='360' height='420' fill='#0f141e' opacity='.55'/>
+<rect x='12' y='70' width='336' height='270' rx='16' fill='#fff'/>
+<text x='28' y='102' font-size='17' font-weight='700' fill='#1f2a37' text-anchor='start'>Ne eklemek istiyorsun?</text>
+<circle cx='322' cy='96' r='15' fill='#eef1f4'/>
+<text x='322' y='103' font-size='20' font-weight='400' fill='#1f2a37' text-anchor='middle'>×</text>
+<rect x='12' y='120' width='336' height='1' rx='0' fill='#dfe4ea'/>
+<rect x='28' y='134' width='304' height='74' rx='14' fill='#fff' stroke='#dfe4ea'/>
+<circle cx='58' cy='178' r='10' fill='#d9641e' stroke='#fff' stroke-width='3'/><path d='M52 184L58 196L64 184Z' fill='#d9641e'/>
+<text x='86' y='166' font-size='16' font-weight='700' fill='#1f2a37' text-anchor='start'>Yeni merdiven öner</text>
+<text x='86' y='190' font-size='13' font-weight='400' fill='#6b7686' text-anchor='start'>Çekim için yer ve tarih belirle</text>
+<rect x='28' y='220' width='304' height='74' rx='14' fill='#fff' stroke='#dfe4ea'/>
+<rect x='43' y='242' width='32' height='22' rx='5' fill='#6b7686'/>
+<rect x='51' y='238' width='14' height='6' rx='2' fill='#6b7686'/>
+<circle cx='59' cy='253' r='6.5' fill='#fff'/>
+<text x='86' y='250' font-size='16' font-weight='700' fill='#1f2a37' text-anchor='start'>Çekim fotoğrafı yükle</text>
+<text x='86' y='274' font-size='13' font-weight='400' fill='#6b7686' text-anchor='start'>Gittiğin merdivene fotoğraf ekle</text>
+<circle cx='318' cy='370' r='29' fill='#f5b942' filter='url(#s)'/><text x='318' y='381' font-size='34' font-weight='400' fill='#5a3d00' text-anchor='middle'>+</text>
+<circle cx='346' cy='140' r='11' fill='#e11d48' stroke='#fff' stroke-width='2'/><text x='346' y='145' font-size='13' font-weight='700' fill='#fff' text-anchor='middle'>2</text>
+<circle cx='346' cy='226' r='11' fill='#e11d48' stroke='#fff' stroke-width='2'/><text x='346' y='231' font-size='13' font-weight='700' fill='#fff' text-anchor='middle'>3</text>
+<circle cx='286' cy='340' r='11' fill='#e11d48' stroke='#fff' stroke-width='2'/><text x='286' y='345' font-size='13' font-weight='700' fill='#fff' text-anchor='middle'>1</text>
+</g><rect x='1' y='1' width='358' height='418' rx='17' fill='none' stroke='#b8bfc9' stroke-width='2'/></svg>
