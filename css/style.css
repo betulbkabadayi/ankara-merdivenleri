@@ -441,3 +441,7 @@ dialog#dlg-new { width: min(440px, calc(100vw - 20px)); }
   #dlg-photo { height: calc(var(--app-h, 100dvh) - 8px); }
   #dlg-photo form { height: 100%; max-height: none; }
 }
+
+/* Fotoğraflar sekmesi: içerik kutusu her zaman tam genişlik (az fotoğraf kalınca ortaya toplanmasın) */
+#gallery { display: block; max-height: none; min-width: 0; }
+.gal-body { width: 100%; min-width: 0; }
