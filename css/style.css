@@ -430,3 +430,14 @@ dialog#dlg-new { width: min(440px, calc(100vw - 20px)); }
   #btn-new .lbl { display: none; }
   #list-pane { padding-bottom: 90px; }
 }
+
+/* Fotoğraf ekle penceresi: önizlemeler eklenince boyut oynamasın (yer ekle penceresiyle aynı mantık) */
+.dlg-body > * { flex-shrink: 0; }
+@media (max-width: 800px) {
+  #dlg-photo { height: calc(var(--app-h, 100dvh) - 16px); }
+  #dlg-photo form { height: 100%; max-height: none; }
+}
+@media (max-height: 480px) {
+  #dlg-photo { height: calc(var(--app-h, 100dvh) - 8px); }
+  #dlg-photo form { height: 100%; max-height: none; }
+}

@@ -322,15 +322,32 @@ function ensurePickMap() {
   pickMap.on("click", (e) => setPick(e.latlng.lat, e.latlng.lng));
 }
 
+// Önizlemeler küçültülmüş kopyalardır (tam boyutlu fotoğrafları art arda çözmek telefonu zorlar).
+// Küçültme sırayla yapılır; hazır olunca ilgili küçük resim güncellenir.
+const previewUrls = new Map(); // File -> küçük önizleme adresi ("" = üretilemedi)
+let previewQueue = Promise.resolve();
+function clearPreviews() { previewUrls.forEach((u) => u && URL.revokeObjectURL(u)); previewUrls.clear(); }
+function loadPreview(f, img) {
+  if (previewUrls.has(f)) { if (previewUrls.get(f)) img.src = previewUrls.get(f); return; }
+  previewQueue = previewQueue.then(async () => {
+    if (!previewUrls.has(f)) {
+      try { previewUrls.set(f, URL.createObjectURL(await resizeImage(f, 240, 0.6))); } catch { previewUrls.set(f, ""); }
+    }
+    if (img.isConnected && previewUrls.get(f)) img.src = previewUrls.get(f);
+  });
+}
 function renderPreviews() {
   const box = $("#photo-previews");
-  box.querySelectorAll("img").forEach((i) => URL.revokeObjectURL(i.src));
   box.innerHTML = "";
   pendingFiles.forEach((f, i) => {
     const d = document.createElement("div"); d.className = "thumb";
-    const img = document.createElement("img"); img.src = URL.createObjectURL(f); img.alt = f.name;
+    const img = document.createElement("img"); img.alt = f.name; img.decoding = "async"; loadPreview(f, img);
     const b = document.createElement("button"); b.type = "button"; b.textContent = "×"; b.setAttribute("aria-label", "Fotoğrafı kaldır");
-    b.addEventListener("click", (ev) => { ev.preventDefault(); ev.stopPropagation(); pendingFiles.splice(i, 1); renderPreviews(); });
+    b.addEventListener("click", (ev) => {
+      ev.preventDefault(); ev.stopPropagation();
+      const u = previewUrls.get(f); if (u) URL.revokeObjectURL(u); previewUrls.delete(f);
+      pendingFiles.splice(i, 1); renderPreviews();
+    });
     d.append(img, b); box.append(d);
   });
 }
@@ -566,7 +583,7 @@ function updatePhotoQuota() {
   if (pendingFiles.length > room) { pendingFiles.length = room; renderPreviews(); }
 }
 function openPhotoForm(placeId = "") {
-  const f = $("#form-photo"); f.reset(); hideError($("#photo-error")); pendingFiles = []; renderPreviews();
+  const f = $("#form-photo"); f.reset(); hideError($("#photo-error")); pendingFiles = []; clearPreviews(); renderPreviews();
   // En yeni çekim üstte; iptal edilenler listelenmez
   const list = state.places.filter((p) => p.status !== "iptal" || p.id === placeId)
     .sort((a, b) => (b.planned_date || "").localeCompare(a.planned_date || ""));
