@@ -130,7 +130,7 @@ function initMap() {
   markerLayer = L.layerGroup().addTo(map);
   new ResizeObserver(() => {
     map.invalidateSize();
-    // Harita gizliyken (mobilde Takvim sekmesi) sığdırma yapılamaz; görünür olunca yapılır.
+    // Harita gizliyken (mobilde Merdivenler sekmesi) sığdırma yapılamaz; görünür olunca yapılır.
     if (mapNeedsFit && $("#map").clientWidth > 0) { mapNeedsFit = false; render(true); }
   }).observe($("#map"));
 }
@@ -1029,7 +1029,7 @@ function exportCsv() {
 }
 
 // ------------------------------------------------------------------ olaylar
-// Geniş ekranda takvim ve harita yan yana durur (tek sekme: "Takvim ve Harita"); telefonda ayrı sekmelerdir.
+// Geniş ekranda liste ve harita yan yana durur (tek sekme: "Merdivenler ve Harita"); telefonda ayrı sekmelerdir.
 const isWide = () => !matchMedia("(max-width: 800px)").matches;
 function setView(v) {
   state.view = v; $(".layout").dataset.view = v; document.body.dataset.view = v;
