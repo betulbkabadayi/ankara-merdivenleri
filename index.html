@@ -9,7 +9,7 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231f2a37'/%3E%3Cpath d='M6 24h6v-5h6v-5h8' fill='none' stroke='%23f5b942' stroke-width='3'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
         integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
-  <link rel="stylesheet" href="css/style.css?v=27">
+  <link rel="stylesheet" href="css/style.css?v=28">
   <script>
     // Telefonlarda gerçekten görünen alan (adres çubuğu, alt çubuk ve klavye hariç) CSS'e aktarılır.
     (function () {
@@ -293,6 +293,106 @@
     </form>
   </dialog>
 
+  <!-- Yardım / kullanım kılavuzu (aynı içerik KULLANIM.md dosyasında) -->
+  <dialog id="dlg-help">
+    <div id="help">
+      <header class="dlg-head"><h2>Nasıl kullanılır?</h2><button type="button" class="x" data-close aria-label="Kapat">×</button></header>
+      <div class="dlg-body help-body">
+        <p class="muted">Ankara'daki merdivenleri birlikte keşfetmek, çekim planlamak ve çektiğimiz fotoğrafları tek yerde toplamak için. Giriş ya da şifre yok. Başlıklara dokunarak açın.</p>
+
+        <details class="help" open><summary>1. Başlarken</summary>
+          <ol>
+            <li>Sayfanın en altındaki <b>👤 Adını yaz</b>'a dokunup adınızı yazın. Bir kez yazmanız yeterli; katılım, fotoğraf, yorum ve önerilerde otomatik kullanılır.</li>
+            <li>Telefonda sık kullanacaksanız tarayıcı menüsünden <b>Ana ekrana ekle</b> deyip kısayol oluşturun.</li>
+          </ol>
+        </details>
+
+        <details class="help"><summary>2. Ekranda neler var?</summary>
+          <ul>
+            <li><b>+ Ekle</b> (telefonda sağ altta, bilgisayarda üstte): yeni merdiven önermek ya da çekim fotoğrafı yüklemek için.</li>
+            <li><b>Sekmeler:</b> Merdivenler (liste), Harita ve Fotoğraflar.</li>
+            <li><b>Kategori çipleri:</b> "Tümü", "Dış mekan", "İç mekan" ve eklenenler. Bir ana kategoriye dokununca altkategorileri açılır.</li>
+            <li><b>Arama ve Filtre:</b> yer, ilçe ya da kişi arayın. Filtre ile durum, tarih, "Katıldıklarım" ve "Eklediklerim" seçilir.</li>
+            <li>Listede merdivenler <b>Bu hafta / Daha sonra / Tarihi belirlenmemiş / Geçmiş</b> gruplarında durur. Kartın solundaki renk kategoridir.</li>
+          </ul>
+        </details>
+
+        <details class="help"><summary>3. Bir merdivene bakmak</summary>
+          <p>Karta (ya da haritadaki işarete) dokunun. Açılan sayfada bilgiler, <b>Yol tarifi al</b>, <b>Paylaş</b>, <b>Takvime ekle</b>, katılanlar, fotoğraflar ve yorumlar var.</p>
+        </details>
+
+        <details class="help"><summary>4. Çekime katılmak</summary>
+          <p>Merdivenin sayfasında <b>Katılacağım</b>'a dokunup ad ve soyadınızı yazın. Fikriniz değişirse aynı yerde <b>Katılmayacağım</b>'a dokunun. Kontenjan doluysa düğme "Kontenjan dolu" olur.</p>
+        </details>
+
+        <details class="help"><summary>5. Yeni merdiven önermek</summary>
+          <p><b>+ Ekle → Yeni merdiven öner.</b></p>
+          <ul>
+            <li>Zorunlu: <b>ad, kategori, çekim tarihi ve konum.</b> Konum için haritaya dokunun, <b>Ara</b> ile adres yazın ya da <b>Konumum</b>'a basın.</li>
+            <li>İsteğe bağlı: ilçe, adres/tarif, not, kontenjan, buluşma saati ve noktası, pratik bilgiler (ücret, çalışma saati, izin).</li>
+            <li>Yakınlarda benzer bir kayıt varsa uyarı çıkar; yine de eklemek için <b>Kaydet</b>'e bir kez daha basın.</li>
+          </ul>
+        </details>
+
+        <details class="help"><summary>6. Çekimden sonra fotoğraf yüklemek</summary>
+          <p><b>+ Ekle → Çekim fotoğrafı yükle</b> (ya da merdivenin sayfasından).</p>
+          <ol>
+            <li>Hangi merdivende çektiğinizi seçin.</li>
+            <li>Fotoğraflarınızı seçin. Bir merdivene kişi başı <b>en fazla 10</b> fotoğraf eklenebilir; uygulama fotoğrafları kendisi küçültür.</li>
+            <li><b>Sergide gösterilmesine izin veriyorum</b> kutusunu işaretleyin (zorunlu).</li>
+            <li><b>Yükle</b>'ye basın.</li>
+          </ol>
+          <p>Herkes her merdivene fotoğraf ekleyebilir. Fotoğrafı yalnızca yükleyen kişi (ve yönetici) silebilir: merdivenin sayfasında fotoğrafın üzerindeki <b>×</b>.</p>
+        </details>
+
+        <details class="help"><summary>7. Fotoğraflar sekmesi</summary>
+          <ul>
+            <li>Eklenen tüm fotoğrafları tek yerde görürsünüz.</li>
+            <li>Filtreler: <b>kategori, merdiven, fotoğrafı çeken, "Benim fotoğraflarım"</b>; sıralama: yeniden eskiye, eskiden yeniye, merdivene göre.</li>
+            <li>Fotoğrafa dokunun: büyür; <b>‹ ›</b> ile diğerlerine geçin, dışına dokunarak kapatın.</li>
+            <li>Merdiven adına dokununca o merdivenin sayfası açılır.</li>
+          </ul>
+        </details>
+
+        <details class="help"><summary>8. Kategoriler</summary>
+          <p>Yer eklerken <b>Kategorileri düzenle / yeni kategori ekle</b> ile kendi kategorinizi ekleyebilirsiniz. İsterseniz başka bir kategorinin <b>altkategorisi</b> yapın ya da başka kategorileri altına alın (en fazla iki seviye). Kendi eklediğiniz kategoriyi düzenler ve silersiniz; içinde yer olan kategori silinemez.</p>
+        </details>
+
+        <details class="help"><summary>9. Yorum ve geri bildirim</summary>
+          <ul>
+            <li>Merdivenin sayfasının altından <b>yorum</b> yazabilirsiniz (buluşma, giriş, ışık gibi notlar için).</li>
+            <li>Hata, öneri ya da istekler için sayfanın altındaki <b>Geri bildirim</b>'i kullanın; yöneticiye iletilir.</li>
+          </ul>
+        </details>
+
+        <details class="help"><summary>10. Sergi ve oylama</summary>
+          <p>Sergi için oylama açıldığında üstte <b>Sergi</b> düğmesi çıkar.</p>
+          <ul>
+            <li>Beğendiğiniz fotoğraflara oy verin; hepsine vermeniz gerekmez, oy hakkı sınırlıdır.</li>
+            <li><b>Oyunuz gizlidir.</b> Oylama sürerken fotoğrafı çeken kişinin adı gösterilmez; kendi fotoğraflarınız size gösterilmez.</li>
+            <li>Sonuçlar oylama kapanınca görünür.</li>
+          </ul>
+        </details>
+
+        <details class="help"><summary>Sık sorulanlar</summary>
+          <p><b>Düzenle / Sil butonu neden yok?</b> Düzenleme ve silme, kaydı ekleyen cihazdan yapılır. Kaydı başka telefon ya da tarayıcıdan eklediyseniz ya da tarayıcı verilerini sildiyseniz buton çıkmaz. <b>Geri bildirim</b> ile yazın, yönetici yapar.</p>
+          <p><b>Eklediğim kayıt görünmüyor.</b> Liste yaklaşık 10 saniyede bir kendini yeniler. Sayfayı yenileyin.</p>
+          <p><b>Adım başkalarına görünüyor mu?</b> Evet: katılımcı adları, yorumlar ve fotoğrafı çeken adı herkese açıktır.</p>
+          <p><b>Fotoğraf yüklenmiyor.</b> İnternetinizi kontrol edin, bir merdivene en fazla 10 fotoğraf ekleyebildiğinizi ve izin kutusunun işaretli olduğunu doğrulayın.</p>
+          <p><b>Hesabım var mı?</b> Hayır. Adınız ve düzenleme yetkiniz yalnızca bu cihazın tarayıcısında saklanır.</p>
+        </details>
+
+        <details class="help"><summary>Yöneticiler için</summary>
+          <ul>
+            <li>Sayfanın altından <b>Yönetici girişi</b> ile girin. Her kaydı düzenleyip silebilirsiniz.</li>
+            <li>Üstteki yönetici şeridi: <b>Toplu işlem</b> (seçilenleri sil / "Çekildi" / "İptal" yap), <b>Kategoriler</b>, <b>Geri bildirimler</b>, <b>CSV</b> ve <b>Yedek</b>.</li>
+            <li><b>Sergi:</b> oylamayı açıp kapatın, oy hakkını belirleyin, fotoğrafları Aday / Seçildi işaretleyin, seçilenleri CSV indirin. Oy sayılarını yalnızca siz görürsünüz; oylama kapanınca herkes görür.</li>
+          </ul>
+        </details>
+      </div>
+    </div>
+  </dialog>
+
   <!-- Geri bildirim gönder -->
   <dialog id="dlg-fb">
     <form id="form-fb" method="dialog" novalidate>
@@ -318,11 +418,11 @@
 
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
-  <footer class="foot"><button id="btn-me" type="button" class="linklike">👤 Adını yaz</button> · <button id="btn-fb" type="button" class="linklike">Geri bildirim</button> · <button id="btn-admin" type="button" class="linklike">Yönetici girişi</button></footer>
+  <footer class="foot"><button id="btn-me" type="button" class="linklike">👤 Adını yaz</button> · <button id="btn-help" type="button" class="linklike">Nasıl kullanılır?</button> · <button id="btn-fb" type="button" class="linklike">Geri bildirim</button> · <button id="btn-admin" type="button" class="linklike">Yönetici girişi</button></footer>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
           integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
   <script src="js/config.js?v=3"></script>
-  <script type="module" src="js/app.js?v=33"></script>
+  <script type="module" src="js/app.js?v=34"></script>
 </body>
 </html>

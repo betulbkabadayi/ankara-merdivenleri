@@ -3,6 +3,8 @@
 Ankara'daki dış ve iç mekan merdivenlerini birlikte keşfetmek ve fotoğraflamak için ekip uygulaması.
 Statik site (GitHub Pages) + Supabase (Postgres + Storage). Giriş yok.
 
+Kullanım kılavuzu: [KULLANIM.md](KULLANIM.md) (uygulamanın içinde de var: sayfanın altındaki **Nasıl kullanılır?**).
+
 ## Özellikler
 - Tek **+ Ekle** düğmesi (telefonda sağ altta yuvarlak): "Yeni merdiven öner" ya da "Çekim fotoğrafı yükle"
 - Ad bir kez girilir (altta "👤 Ad · değiştir"); katılım, fotoğraf, yorum ve önerilerde otomatik yazılır

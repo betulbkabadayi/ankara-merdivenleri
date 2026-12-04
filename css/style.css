@@ -445,3 +445,14 @@ dialog#dlg-new { width: min(440px, calc(100vw - 20px)); }
 /* Fotoğraflar sekmesi: içerik kutusu her zaman tam genişlik (az fotoğraf kalınca ortaya toplanmasın) */
 #gallery { display: block; max-height: none; min-width: 0; }
 .gal-body { width: 100%; min-width: 0; }
+
+/* Yardım / kullanım kılavuzu */
+#help { display: flex; flex-direction: column; min-width: 0; max-height: calc(100dvh - 20px); }
+@media (max-width: 800px) { #help { max-height: calc(var(--app-h, 100dvh) - 16px); } }
+.help-body { gap: 8px; }
+details.help { border: 1px solid var(--line); border-radius: 10px; background: #fff; padding: 0 12px; }
+details.help > summary { cursor: pointer; font-weight: 700; padding: 11px 0; list-style-position: inside; }
+details.help[open] > summary { border-bottom: 1px solid var(--line); margin-bottom: 8px; }
+details.help p, details.help ul, details.help ol { margin: 0 0 10px; font-size: 14px; line-height: 1.5; }
+details.help ul, details.help ol { padding-left: 20px; }
+details.help li { margin-bottom: 4px; }

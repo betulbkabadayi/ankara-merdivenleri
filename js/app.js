@@ -1101,6 +1101,7 @@ function bind() {
   $("#btn-admin").onclick = onAdminClick;
   $("#form-admin").addEventListener("submit", submitAdmin);
   $("#btn-fb").onclick = openFeedback;
+  $("#btn-help").onclick = () => { $("#help .help-body").scrollTop = 0; $("#dlg-help").showModal(); };
   $("#form-fb").addEventListener("submit", submitFeedback);
   $("#btn-fb-admin").onclick = openFeedbackList;
   $("#fb-list").addEventListener("click", (e) => {
