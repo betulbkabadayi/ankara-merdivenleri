@@ -1,4 +1,4 @@
-import { api, identity, isDemo, resizeImage, searchAddress, DEFAULT_CATS } from "./api.js?v=22";
+import { api, identity, isDemo, resizeImage, searchAddress, DEFAULT_CATS } from "./api.js?v=23";
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -734,6 +734,68 @@ async function openFeedbackList() {
   box.innerHTML = head + `<div class="dlg-body">${rows.length ? `<ul class="comments">${rows.map((r) => `<li><div class="ch"><b>${esc(r.author_name || "İsimsiz")}</b> <span class="muted">${esc(fmtStamp(r.created_at))}</span><button type="button" data-act="fb-del" data-id="${esc(r.id)}" aria-label="Sil">×</button></div><div>${esc(r.body).replace(/\n/g, "<br>")}</div></li>`).join("")}</ul>` : `<p class="muted">Henüz geri bildirim yok.</p>`}</div>`;
 }
 
+// ------------------------------------------------------------------ ziyaretçi istatistiği (yalnızca yönetici)
+const fmtDay = (s) => new Date(String(s).slice(0, 10) + "T00:00:00").toLocaleDateString("tr-TR", { day: "numeric", month: "short" });
+const nf = (n) => Number(n || 0).toLocaleString("tr-TR");
+
+async function openStats() {
+  const box = $("#stats");
+  const head = `<header class="dlg-head"><h2>Ziyaretçiler</h2><button type="button" class="x" data-close aria-label="Kapat">×</button></header>`;
+  if (!$("#dlg-stats").open) { box.innerHTML = head + `<div class="dlg-body"><p class="muted">Yükleniyor…</p></div>`; $("#dlg-stats").showModal(); }
+  let s;
+  try { s = await api.visitStats(); }
+  catch (x) { box.innerHTML = head + `<div class="dlg-body"><p class="form-error">${esc(x.message)}</p></div>`; return; }
+  const tile = (label, value, sub) => `<div class="stat"><div class="stat-l">${esc(label)}</div><div class="stat-v">${nf(value)}</div><div class="stat-s">${sub}</div></div>`;
+  const daily = s.daily || [];
+  box.innerHTML = head + `<div class="dlg-body">
+    <div class="stats-grid">
+      ${tile("Bugün", s.today_visitors, `ziyaretçi · ${nf(s.today_hits)} görüntülenme`)}
+      ${tile("Son 7 gün", s.week_visitors, "ziyaretçi")}
+      ${tile("Son 30 gün", s.month_visitors, "ziyaretçi")}
+      ${tile("Toplam", s.total_visitors, `ziyaretçi · ${nf(s.total_hits)} görüntülenme${s.first_day ? `<br>${esc(fmtShort(s.first_day))} tarihinden beri` : ""}`)}
+    </div>
+    <div class="section-title">Son 30 gün: günlük ziyaretçi</div>
+    <div class="chart-wrap">${visitChart(daily)}<div class="chart-tip" role="status" hidden></div></div>
+    <details class="help"><summary>Günlük tablo</summary>
+      <table class="stats-table"><thead><tr><th>Gün</th><th>Ziyaretçi</th><th>Görüntülenme</th></tr></thead>
+      <tbody>${daily.slice().reverse().map((d) => `<tr><td>${esc(fmtDay(d.day))}</td><td>${nf(d.visitors)}</td><td>${nf(d.hits)}</td></tr>`).join("")}</tbody></table>
+    </details>
+    <p class="muted"><small><b>Ziyaretçi</b>: o gün siteyi açan farklı cihaz (aynı kişi iki farklı telefon ya da tarayıcıyla girerse iki kez sayılır). <b>Görüntülenme</b>: sayfanın kaç kez açıldığı. Yönetici modundaki girişler sayılmaz. Kişisel bilgi (IP, ad vb.) tutulmaz.</small></p>
+    <div class="quick"><button type="button" class="btn ghost" data-act="stats-refresh">Yenile</button></div>
+  </div>`;
+}
+
+// Tek seri çubuk grafik: ince çubuklar, üst köşeleri yuvarlak, taban çizgisine oturan; çubuk başına üzerine gelince ipucu
+function visitChart(daily) {
+  if (!daily.length) return `<p class="muted">Henüz veri yok.</p>`;
+  const W = 600, H = 190, L = 30, R = 6, T = 10, B = 24, pw = W - L - R, ph = H - T - B;
+  const max = Math.max(1, ...daily.map((d) => d.visitors));
+  const top = max <= 4 ? 4 : max <= 10 ? 10 : Math.ceil(max / 10) * 10;
+  const slot = pw / daily.length, bw = Math.max(2, slot - 2), y = (v) => T + ph - (v / top) * ph;
+  const bar = (x, v) => {
+    const h = (v / top) * ph; if (h <= 0) return "";
+    const yt = T + ph - h, r = Math.min(3, h, bw / 2);
+    return `<path d="M${x} ${T + ph}V${yt + r}Q${x} ${yt} ${x + r} ${yt}H${x + bw - r}Q${x + bw} ${yt} ${x + bw} ${yt + r}V${T + ph}Z" fill="#2563c9"/>`;
+  };
+  const grid = [top / 2, top].map((v) => `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="#e6e9ee"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end" font-size="11" fill="#4b5766">${nf(v)}</text>`).join("");
+  const xl = [0, Math.floor(daily.length / 2), daily.length - 1].map((i) => `<text x="${L + i * slot + slot / 2}" y="${H - 6}" text-anchor="middle" font-size="11" fill="#4b5766">${i === daily.length - 1 ? "Bugün" : esc(fmtDay(daily[i].day))}</text>`).join("");
+  const bars = daily.map((d, i) => bar(L + i * slot + (slot - bw) / 2, d.visitors)).join("");
+  const hits = daily.map((d, i) => `<rect class="hit" data-i="${i}" data-tip="${esc(fmtDay(d.day))}: ${nf(d.visitors)} ziyaretçi · ${nf(d.hits)} görüntülenme" x="${L + i * slot}" y="${T}" width="${slot}" height="${ph}" fill="transparent"/>`).join("");
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Son 30 günde günlük ziyaretçi sayısı">
+    ${grid}<line x1="${L}" x2="${W - R}" y1="${T + ph}" y2="${T + ph}" stroke="#c9ced6"/>${bars}${xl}${hits}</svg>`;
+}
+
+function chartTip(e) {
+  const hit = e.target.closest && e.target.closest(".hit"), wrap = e.target.closest && e.target.closest(".chart-wrap");
+  if (!wrap) { const t = $("#stats .chart-tip"); if (t) t.hidden = true; return; }
+  const tip = wrap.querySelector(".chart-tip");
+  if (!hit) { tip.hidden = true; return; }
+  const wr = wrap.getBoundingClientRect(), hr = hit.getBoundingClientRect();
+  tip.textContent = hit.dataset.tip; tip.hidden = false;
+  const x = Math.min(Math.max(hr.left - wr.left + hr.width / 2 - tip.offsetWidth / 2, 0), wr.width - tip.offsetWidth);
+  tip.style.left = x + "px"; tip.style.top = "0px";
+}
+
 // ------------------------------------------------------------------ CSV
 // ------------------------------------------------------------------ kategori filtresi, seçimi ve yönetimi
 function renderCatChips() {
@@ -1104,6 +1166,11 @@ function bind() {
   $("#btn-help").onclick = () => { $("#help .help-body").scrollTop = 0; $("#dlg-help").showModal(); };
   $("#form-fb").addEventListener("submit", submitFeedback);
   $("#btn-fb-admin").onclick = openFeedbackList;
+  $("#btn-stats").onclick = openStats;
+  $("#stats").addEventListener("click", (e) => { if (e.target.closest("[data-act=stats-refresh]")) openStats(); });
+  $("#stats").addEventListener("pointermove", chartTip);
+  $("#stats").addEventListener("pointerdown", chartTip);
+  $("#stats").addEventListener("pointerleave", () => { const t = $("#stats .chart-tip"); if (t) t.hidden = true; });
   $("#fb-list").addEventListener("click", (e) => {
     const b = e.target.closest("[data-act=fb-del]"); if (!b) return;
     armed(b, "Sil?", async () => {
@@ -1228,6 +1295,7 @@ function bind() {
   updateAdminUi();
   initMap(); bind(); updateMeUi(); setView(state.view);
   const info = await api.init(); state.codeRequired = info.codeRequired;
+  if (!isDemo && !isAdmin()) api.logVisit(); // ziyaret sayacı (yönetici girişleri sayılmaz)
   if (api.ext2) { const vi = await api.votingInfo(); expo.open = vi.open; expo.limit = vi.limit; }
   updateExpoUi();
   if (isAdmin() && !(await api.checkAdmin(identity.admin()).catch(() => true))) { identity.setAdmin(""); updateAdminUi(); }

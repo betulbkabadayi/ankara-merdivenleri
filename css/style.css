@@ -464,3 +464,19 @@ details.help li { margin-bottom: 4px; }
 .shot .legend { list-style: none; counter-reset: lg; margin: 0; padding: 0; }
 .shot .legend li { counter-increment: lg; position: relative; padding: 2px 0 2px 28px; line-height: 1.4; }
 .shot .legend li::before { content: counter(lg); position: absolute; left: 0; top: 2px; width: 20px; height: 20px; border-radius: 50%; background: #e11d48; color: #fff; font-weight: 700; font-size: 12px; display: flex; align-items: center; justify-content: center; }
+
+/* Ziyaretçi istatistiği (yönetici) */
+#stats { display: flex; flex-direction: column; min-width: 0; max-height: calc(100dvh - 20px); }
+@media (max-width: 800px) { #stats { max-height: calc(var(--app-h, 100dvh) - 16px); } }
+.stats-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.stat { border: 1px solid var(--line); border-radius: 12px; background: #fff; padding: 10px 12px; }
+.stat-l { font-size: 12px; font-weight: 700; color: var(--ink-2); }
+.stat-v { font-size: 26px; font-weight: 800; line-height: 1.2; color: var(--ink); }
+.stat-s { font-size: 12px; color: var(--muted); }
+.chart-wrap { position: relative; padding-top: 30px; }
+.chart { display: block; width: 100%; height: auto; }
+.chart .hit { cursor: crosshair; }
+.chart-tip { position: absolute; top: 0; left: 0; background: var(--ink); color: #fff; font-size: 12px; padding: 4px 8px; border-radius: 6px; white-space: nowrap; pointer-events: none; }
+.stats-table { width: 100%; border-collapse: collapse; font-size: 13px; margin-bottom: 10px; }
+.stats-table th, .stats-table td { text-align: left; padding: 5px 6px; border-bottom: 1px solid var(--line); }
+.stats-table td:not(:first-child), .stats-table th:not(:first-child) { text-align: right; }

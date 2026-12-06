@@ -18,6 +18,7 @@ Kullanım kılavuzu: [KULLANIM.md](KULLANIM.md) (uygulamanın içinde de var: sa
 - **Katılacağım**: ad + soyad ile çekime katılım, katılımcı listesi, vazgeçme
 - Filtre: kategori, durum, tarih, arama, "Katıldıklarım", "Eklediklerim"; yönetici modunda CSV dışa aktarma ve tüm veriyi JSON yedek olarak indirme (Yedek)
 - Yeni yer eklerken yakında/benzer adlı kayıt varsa uyarı
+- Yönetici modunda **Ziyaretçiler**: bugün / 7 gün / 30 gün / toplam ziyaretçi ve günlük grafik (kişisel veri tutulmaz, yönetici girişleri sayılmaz)
 - Yönetici modunda **Toplu işlem**: seçilen kayıtları toplu sil / "Çekildi" / "İptal" yap
 - **Sergi** (yönetici modunda; oylama açılınca herkese görünür): gizli oylama (oy veren kaydedilmez, oy hakkını yönetici belirler, kişi kendi yerinin fotoğrafına oy veremez, oylama sürerken çeken kişi ve yer gizli, sıra rastgele), yönetici oylamayı açıp kapatır, Aday/Seçildi işaretler ve seçilenleri CSV indirir. Oy sayılarını yönetici her zaman, diğerleri oylama kapanınca görür
 - Düzenleme/silme yalnızca kaydı ekleyen cihazdan (cihaz anahtarı)

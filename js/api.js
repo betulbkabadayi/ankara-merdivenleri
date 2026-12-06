@@ -61,6 +61,7 @@ const ERRORS = {
   BASKA_FOTOGRAF_VAR: "Bu merdivende başkalarının yüklediği fotoğraflar var; yeri yalnızca yönetici silebilir. Kaydı düzenleyebilir ya da durumunu “İptal” yapabilirsiniz.",
   add_feedback: "Geri bildirim henüz etkin değil (schema.sql güncellenmeli).",
   list_feedback: "Geri bildirim henüz etkin değil (schema.sql güncellenmeli).",
+  visit_stats: "Ziyaretçi istatistiği henüz etkin değil (schema.sql güncellenmeli).",
 };
 function friendly(msg) {
   for (const k of Object.keys(ERRORS)) if (msg && msg.includes(k)) return new Error(ERRORS[k]);
@@ -234,6 +235,9 @@ const remote = {
   },
   addFeedback(author, body) { return this.rpc("add_feedback", { p_token: identity.token(), p_author: author || null, p_body: body }); },
   listFeedback() { return this.rpc("list_feedback", { p_admin: identity.admin() || null }); },
+  // Ziyaret sayacı: sayfa her açıldığında bir kez; hata olursa sessizce geçilir
+  logVisit() { return this.rpc("log_visit", { p_visitor: identity.token() }).catch(() => {}); },
+  visitStats() { return this.rpc("visit_stats", { p_admin: identity.admin() || null }); },
   deleteFeedback(id) { return this.rpc("delete_feedback", { p_admin: identity.admin() || null, p_id: id }); },
   photoUrl: (path) => `${cfg.SUPABASE_URL}/storage/v1/object/public/place-photos/${path}`,
   thumbUrl: (path) => `${cfg.SUPABASE_URL}/storage/v1/object/public/place-photos/${thumbPath(path)}`,
@@ -367,6 +371,8 @@ const demo = {
     this.save(db);
   },
   async listFeedback() { return this.db().feedback || []; },
+  async logVisit() {},
+  async visitStats() { throw new Error("Demo modunda ziyaretçi istatistiği yok."); },
   async deleteFeedback(id) { const db = this.db(); db.feedback = (db.feedback || []).filter((x) => x.id !== id); this.save(db); },
   photoUrl: (path) => path,
   thumbUrl: (path) => path,
@@ -405,6 +411,8 @@ export const api = {
   removeAttendee: (id) => impl.removeAttendee(id),
   addFeedback: (a, b) => impl.addFeedback(a, b),
   listFeedback: () => impl.listFeedback(),
+  logVisit: () => impl.logVisit(),
+  visitStats: () => impl.visitStats(),
   deleteFeedback: (id) => impl.deleteFeedback(id),
   photoUrl: (p) => impl.photoUrl(p),
   thumbUrl: (p) => impl.thumbUrl(p),

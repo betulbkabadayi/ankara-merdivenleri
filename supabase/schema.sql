@@ -460,6 +460,53 @@ begin
   if not found then raise exception 'YETKISIZ'; end if;
 end $$;
 
+-- ---------------------------------------------------------------- ziyaretçi sayacı (yalnızca yönetici görür)
+-- Kişisel veri tutulmaz: IP, ad, tarayıcı bilgisi yok. Her cihaz için günde bir satır; cihaz anahtarının
+-- AYRI bir özeti saklanır ("ziyaret:" ön ekiyle), yer/katılım kayıtlarıyla eşleştirilemez. 400 günden eski kayıtlar silinir.
+create table if not exists public.visits (
+  day          date not null,
+  visitor_hash text not null,
+  hits         integer not null default 1,
+  primary key (day, visitor_hash)
+);
+alter table public.visits enable row level security;
+revoke all on public.visits from anon, authenticated;
+
+create or replace function public.log_visit(p_visitor text)
+returns void language plpgsql security definer
+set search_path = public, extensions
+as $$
+declare d date := (now() at time zone 'Europe/Istanbul')::date;
+begin
+  if p_visitor is null or char_length(p_visitor) < 16 or char_length(p_visitor) > 128 then return; end if;
+  insert into public.visits (day, visitor_hash) values (d, public._hash('ziyaret:' || p_visitor))
+  on conflict (day, visitor_hash) do update set hits = public.visits.hits + 1;
+  if random() < 0.01 then delete from public.visits where day < d - 400; end if;
+end $$;
+
+create or replace function public.visit_stats(p_admin text)
+returns json language plpgsql security definer
+set search_path = public, extensions
+as $$
+declare d date := (now() at time zone 'Europe/Istanbul')::date;
+begin
+  if not public._is_admin(p_admin) then raise exception 'YETKISIZ'; end if;
+  return json_build_object(
+    'today', d,
+    'today_visitors', (select count(*) from public.visits where day = d),
+    'today_hits',     (select coalesce(sum(hits), 0) from public.visits where day = d),
+    'week_visitors',  (select count(distinct visitor_hash) from public.visits where day > d - 7),
+    'month_visitors', (select count(distinct visitor_hash) from public.visits where day > d - 30),
+    'total_visitors', (select count(distinct visitor_hash) from public.visits),
+    'total_hits',     (select coalesce(sum(hits), 0) from public.visits),
+    'first_day',      (select min(day) from public.visits),
+    'daily', (select coalesce(json_agg(json_build_object('day', g.day::date, 'visitors', coalesce(v.n, 0), 'hits', coalesce(v.h, 0)) order by g.day), '[]'::json)
+              from generate_series(d - 29, d, interval '1 day') as g(day)
+              left join (select day, count(*) as n, sum(hits) as h from public.visits where day > d - 30 group by day) v
+                on v.day = g.day::date)
+  );
+end $$;
+
 -- ---------------------------------------------------------------- kategoriler
 create or replace function public.add_category(
   p_code text, p_token text, p_name text, p_parent text default null, p_color text default null
@@ -681,7 +728,7 @@ end $$;
 revoke execute on all functions in schema public from public, anon, authenticated;
 grant execute on function
   public.code_required(), public.check_code(text), public.check_admin(text),
-  public.admin_login(text), public.admin_logout(text),
+  public.admin_login(text), public.admin_logout(text), public.log_visit(text), public.visit_stats(text),
   public.add_category(text, text, text, text, text), public.update_category(text, text, text, text, text, text),
   public.delete_category(text, text, text),
   public.add_place(text, text, text, text, double precision, double precision, text, text, date, text, text, integer, time, text, text),
