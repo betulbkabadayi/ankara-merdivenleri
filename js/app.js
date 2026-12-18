@@ -1391,8 +1391,13 @@ function bind() {
   });
   $("#photo-place-list").addEventListener("click", (e) => { const li = e.target.closest("li[data-id]"); if (li) setPhotoPlace(li.dataset.id); });
   $("#pp-add").addEventListener("click", addPlaceFromPhotoForm);
-  // Başka bir alana geçilince liste kapanır
-  $("#dlg-photo").addEventListener("focusin", (e) => { if (!e.target.closest("#pp-search")) showPlaceList(false); });
+  // Listeye basınca odak kutudan kaçıp listeyi kapatmasın: basma anındaki odak değişimi engellenir
+  $("#photo-place-list").addEventListener("mousedown", (e) => e.preventDefault());
+  // Liste yalnızca gerçekten başka bir yere dokunulunca ya da başka bir alana geçilince kapanır
+  // (eskiden her odak değişiminde kapanıyordu; basma anında liste kaybolduğu için seçim tutmuyordu)
+  const dlgPhoto = $("#dlg-photo");
+  dlgPhoto.addEventListener("pointerdown", (e) => { if (!e.target.closest("#pp-search")) showPlaceList(false); });
+  dlgPhoto.addEventListener("focusin", (e) => { const t = e.target; if (!t.closest("#pp-search") && t.matches("input, select, textarea, button")) showPlaceList(false); });
   $("#form-rsvp").addEventListener("submit", submitRsvp);
 
   $("#form-code").addEventListener("submit", async (e) => {
