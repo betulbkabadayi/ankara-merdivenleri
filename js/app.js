@@ -35,7 +35,9 @@ const myPhotoIds = () => identity.mine("photos");
 // Bu cihazın "benim" listesinde yoksa bile, "Fotoğrafı çeken" adı bu cihazdaki adınla aynıysa düğme gösterilir;
 // başka cihazdan yüklenmişse sunucu reddeder ve açıklayıcı bir mesaj çıkar.
 const sameName = (a, b) => { const n = (s) => String(s || "").toLocaleLowerCase("tr").replace(/\s+/g, " ").trim(); return !!n(a) && n(a) === n(b); };
-const canDeletePhoto = (ph) => isAdmin() || myPhotoIds().has(ph.id) || sameName(ph.photographer, profileName());
+// "Benim fotoğrafım": bu cihazın listesinde olan ya da "Fotoğrafı çeken" adı bu cihazdaki adla aynı olan
+const isMyPhoto = (ph) => myPhotoIds().has(ph.id) || sameName(ph.photographer, profileName());
+const canDeletePhoto = (ph) => isAdmin() || isMyPhoto(ph);
 const photoById = (id) => state.places.flatMap((p) => p.place_photos || []).find((ph) => ph.id === id);
 
 // ------------------------------------------------------------------ yardımcılar
@@ -583,7 +585,7 @@ async function onDetailClick(e) {
       try { await api.deleteComment(el.dataset.id); await reload(); } catch (x) { showError($("#detail-error"), x.message); }
     });
     else if (act === "edit") { $("#dlg-detail").close(); openPlaceForm(place); }
-    else if (act === "del-place" && !isAdmin() && place.place_photos.some((ph) => !myPhotoIds().has(ph.id)))
+    else if (act === "del-place" && !isAdmin() && place.place_photos.some((ph) => !isMyPhoto(ph)))
       showError(err, "Bu merdivende başkalarının yüklediği fotoğraflar var; yeri yalnızca yönetici silebilir. Kaydı düzenleyebilir ya da durumunu “İptal” yapabilirsiniz.");
     else if (act === "del-place") armed(el, "Emin misiniz? Tekrar dokunun", async () => {
       try { await api.deletePlace(id); $("#dlg-detail").close(); toast("Yer silindi"); await reload(); } catch (x) { showError($("#detail-error"), x.message); }
@@ -1033,7 +1035,7 @@ function renderGallery() {
   if (gal.place && !placesWith.some((p) => p.id === gal.place)) gal.place = "";
   if (gal.by && !people.includes(gal.by)) gal.by = "";
   const ts = (x) => x.created_at || "";
-  const list = all.filter((x) => inCat(x.place, gal.cat) && (!gal.place || x.place.id === gal.place) && (!gal.by || x.photographer === gal.by) && (!gal.mine || mine.has(x.id)));
+  const list = all.filter((x) => inCat(x.place, gal.cat) && (!gal.place || x.place.id === gal.place) && (!gal.by || x.photographer === gal.by) && (!gal.mine || isMyPhoto(x)));
   list.sort(gal.sort === "old" ? (a, b) => ts(a).localeCompare(ts(b))
     : gal.sort === "place" ? (a, b) => a.place.name.localeCompare(b.place.name, "tr") || ts(b).localeCompare(ts(a))
     : (a, b) => ts(b).localeCompare(ts(a)));
@@ -1124,7 +1126,7 @@ const updateExpoUi = () => { $("#btn-expo").hidden = !(api.ext2 && (isAdmin() ||
 // Kendi eklediği yerin fotoğrafları oylamada kişiye gösterilmez (yönetici hariç).
 const expoPhotos = () => {
   const mine = myPhotoIds(); // kişinin kendi yüklediği fotoğraflar oylamada gösterilmez (yönetici hariç)
-  return state.places.flatMap((p) => p.place_photos.filter((ph) => isAdmin() || !mine.has(ph.id)).map((ph) => ({ ...ph, place: p })));
+  return state.places.flatMap((p) => p.place_photos.filter((ph) => isAdmin() || !isMyPhoto(ph)).map((ph) => ({ ...ph, place: p })));
 };
 const seedOf = (s) => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
 
