@@ -43,7 +43,7 @@ Bu uygulama, Ankara'daki merdivenleri birlikte keşfetmek, çekim planlamak ve �
 2. **Paylaş** ve **Takvime ekle** / **Google Takvim** (tarih verilmişse).
 3. Yorumlar.
 
-Karta (ya da haritadaki işarete) dokunun. Açılan sayfada bilgiler, **Yol tarifi al**, **Paylaş**, **Takvime ekle**, fotoğraflar ve yorumlar var. Fotoğraf eklemek için **+ Ekle → Çekim fotoğrafı yükle** ya da **Fotoğraflar** sekmesini kullanın.
+Karta (ya da haritadaki işarete) dokunun. Açılan sayfada bilgiler, **Yol tarifi al**, **Paylaş**, **Takvime ekle**, fotoğraflar ve yorumlar var. Fotoğraf eklemek için sayfadaki **📷 Fotoğraf yükle**'ye dokunun.
 
 ## 4. Yeni merdiven önermek
 
@@ -77,15 +77,15 @@ Karta (ya da haritadaki işarete) dokunun. Açılan sayfada bilgiler, **Yol tari
 
 *Resimdeki numaralar:*
 
-1. Hangi merdivende çektiğinizi seçin.
+1. Hangi merdivende çektiğinizi seçin (üstteki kutuya adını yazarak arayabilirsiniz).
 2. Fotoğrafı çeken (adınız otomatik gelir).
 3. Fotoğraflarınızı seçin (kişi başı en fazla 10).
 4. Seçtikleriniz önizlenir; **×** ile kaldırabilirsiniz.
 5. Sergi izni kutusunu işaretleyin (zorunlu).
 6. **Yükle**.
 
-**+ Ekle → Çekim fotoğrafı yükle** (ya da Fotoğraflar sekmesindeki **Fotoğraf yükle**).
-1. Hangi merdivende çektiğinizi seçin.
+**+ Ekle → Çekim fotoğrafı yükle** (ya da merdivenin sayfasından veya Fotoğraflar sekmesindeki **Fotoğraf yükle**).
+1. Hangi merdivende çektiğinizi seçin; liste uzunsa üstteki kutuya merdivenin adını ya da ilçesini yazın.
 2. Fotoğraflarınızı seçin. Bir merdivene kişi başı **en fazla 10** fotoğraf eklenebilir; uygulama fotoğrafları kendisi küçültür.
 3. **Sergide gösterilmesine izin veriyorum** kutusunu işaretleyin (zorunlu).
 4. **Yükle**'ye basın.

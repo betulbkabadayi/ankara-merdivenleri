@@ -163,7 +163,7 @@
         <label>Adın *
           <input name="author" maxlength="60" required placeholder="Ad Soyad">
         </label>
-        <p class="muted" id="place-photo-hint"><small>Fotoğrafları çekimden sonra “+ Ekle” → “Çekim fotoğrafı yükle” ile ya da Fotoğraflar sekmesinden ekleyebilirsiniz.</small></p>
+        <p class="muted" id="place-photo-hint"><small>Fotoğrafları çekimden sonra “+ Ekle” → “Çekim fotoğrafı yükle” ile, merdivenin sayfasından ya da Fotoğraflar sekmesinden ekleyebilirsiniz.</small></p>
         <input name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
         <p id="place-error" class="form-error" role="alert" hidden></p>
       </div>
@@ -283,6 +283,7 @@
       <header class="dlg-head"><h2>Fotoğraf Ekle</h2><button type="button" class="x" data-close aria-label="Kapat">×</button></header>
       <div class="dlg-body">
         <label>Hangi merdiven? *
+          <input id="photo-place-q" type="search" placeholder="Merdiven ara: ad, ilçe ya da kategori…" aria-label="Merdiven ara" autocomplete="off">
           <select name="place" required></select>
         </label>
         <p id="photo-quota" class="muted" hidden></p>
@@ -329,7 +330,7 @@
 
         <details class="help"><summary>3. Bir merdivene bakmak</summary>
           <figure class="shot"><img src="img/kilavuz/merdiven-sayfasi.svg" alt="Bir merdivenin sayfası" loading="lazy" width="360" height="640"><figcaption><ol class="legend"><li><b>Yol tarifi al</b>: harita uygulamanızda yol tarifi açar.</li><li><b>Paylaş</b> ve <b>Takvime ekle</b> / <b>Google Takvim</b> (tarih verilmişse).</li><li>Yorumlar.</li></ol></figcaption></figure>
-          <p>Karta (ya da haritadaki işarete) dokunun. Açılan sayfada bilgiler, <b>Yol tarifi al</b>, <b>Paylaş</b>, <b>Takvime ekle</b>, fotoğraflar ve yorumlar var. Fotoğraf eklemek için <b>+ Ekle → Çekim fotoğrafı yükle</b> ya da <b>Fotoğraflar</b> sekmesini kullanın.</p>
+          <p>Karta (ya da haritadaki işarete) dokunun. Açılan sayfada bilgiler, <b>Yol tarifi al</b>, <b>Paylaş</b>, <b>Takvime ekle</b>, fotoğraflar ve yorumlar var. Fotoğraf eklemek için sayfadaki <b>📷 Fotoğraf yükle</b>'ye dokunun.</p>
         </details>
         <details class="help"><summary>4. Yeni merdiven önermek</summary>
           <figure class="shot"><img src="img/kilavuz/ekle-menusu.svg" alt="+ Ekle menüsü" loading="lazy" width="360" height="420"><figcaption><ol class="legend"><li><b>+</b> düğmesi (telefonda sağ altta).</li><li><b>Yeni merdiven öner</b>.</li><li><b>Çekim fotoğrafı yükle</b>.</li></ol></figcaption></figure>
@@ -343,10 +344,10 @@
         </details>
 
         <details class="help"><summary>5. Çekimden sonra fotoğraf yüklemek</summary>
-          <figure class="shot"><img src="img/kilavuz/fotograf-yukle.svg" alt="Çekim fotoğrafı yükleme penceresi" loading="lazy" width="360" height="640"><figcaption><ol class="legend"><li>Hangi merdivende çektiğinizi seçin.</li><li>Fotoğrafı çeken (adınız otomatik gelir).</li><li>Fotoğraflarınızı seçin (kişi başı en fazla 10).</li><li>Seçtikleriniz önizlenir; <b>×</b> ile kaldırabilirsiniz.</li><li>Sergi izni kutusunu işaretleyin (zorunlu).</li><li><b>Yükle</b>.</li></ol></figcaption></figure>
-          <p><b>+ Ekle → Çekim fotoğrafı yükle</b> (ya da Fotoğraflar sekmesindeki <b>Fotoğraf yükle</b>).</p>
+          <figure class="shot"><img src="img/kilavuz/fotograf-yukle.svg" alt="Çekim fotoğrafı yükleme penceresi" loading="lazy" width="360" height="640"><figcaption><ol class="legend"><li>Hangi merdivende çektiğinizi seçin (üstteki kutuya adını yazarak arayabilirsiniz).</li><li>Fotoğrafı çeken (adınız otomatik gelir).</li><li>Fotoğraflarınızı seçin (kişi başı en fazla 10).</li><li>Seçtikleriniz önizlenir; <b>×</b> ile kaldırabilirsiniz.</li><li>Sergi izni kutusunu işaretleyin (zorunlu).</li><li><b>Yükle</b>.</li></ol></figcaption></figure>
+          <p><b>+ Ekle → Çekim fotoğrafı yükle</b> (ya da merdivenin sayfasından veya Fotoğraflar sekmesindeki <b>Fotoğraf yükle</b>).</p>
           <ol>
-            <li>Hangi merdivende çektiğinizi seçin.</li>
+            <li>Hangi merdivende çektiğinizi seçin; liste uzunsa üstteki kutuya merdivenin adını ya da ilçesini yazın.</li>
             <li>Fotoğraflarınızı seçin. Bir merdivene kişi başı <b>en fazla 10</b> fotoğraf eklenebilir; uygulama fotoğrafları kendisi küçültür.</li>
             <li><b>Sergide gösterilmesine izin veriyorum</b> kutusunu işaretleyin (zorunlu).</li>
             <li><b>Yükle</b>'ye basın.</li>
@@ -439,6 +440,6 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
           integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
   <script src="js/config.js?v=3"></script>
-  <script type="module" src="js/app.js?v=36"></script>
+  <script type="module" src="js/app.js?v=37"></script>
 </body>
 </html>

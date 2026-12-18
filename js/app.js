@@ -11,7 +11,7 @@ const MAX_PHOTOS = 10; // bir kişinin bir merdivene ekleyebileceği fotoğraf s
 // Geçici olarak kapatılan özellikler: true yapınca geri gelir (veriler silinmedi, yalnızca gizli).
 //  rsvp: "Katılacağım", katılımcı listesi, kontenjan, "Katıldıklarım" filtresi
 //  detailPhotoUpload: merdivenin sayfasından fotoğraf yükleme (yükleme + Ekle ve Fotoğraflar sekmesinden yapılır)
-const FEATURES = { rsvp: false, detailPhotoUpload: false };
+const FEATURES = { rsvp: false, detailPhotoUpload: true };
 
 const state = { places: [], cats: DEFAULT_CATS.map((c) => ({ ...c })), codeRequired: false, cat: "", q: "", status: "aktif", when: "", mine: false, mineP: false, view: "list", detailId: null, bulk: false, sel: new Set() };
 
@@ -587,14 +587,27 @@ function updatePhotoQuota() {
   el.hidden = false;
   if (pendingFiles.length > room) { pendingFiles.length = room; renderPreviews(); }
 }
+// Merdiven listesinde arama: Türkçe harf ve büyük/küçük harf farkı gözetmez ("kugulu" -> "Kuğulu")
+let photoPlaces = [];
+const fold = (s) => String(s || "").toLocaleLowerCase("tr").replace(/[ıİ]/g, "i").replace(/ğ/g, "g").replace(/ü/g, "u").replace(/ş/g, "s").replace(/ö/g, "o").replace(/ç/g, "c").replace(/â/g, "a").replace(/î/g, "i").replace(/û/g, "u");
+function fillPhotoPlaces(keep) {
+  const sel = $("#form-photo").place, words = fold($("#photo-place-q").value).split(/\s+/).filter(Boolean);
+  const hit = (p) => { const hay = fold([p.name, p.district, p.address, catLabel(p.category)].join(" ")); return words.every((w) => hay.includes(w)); };
+  const list = photoPlaces.filter((p) => !words.length || hit(p) || p.id === keep);
+  const head = words.length ? (list.length ? `${list.length} merdiven bulundu, seçin…` : "Eşleşen merdiven yok") : "Merdiven seçin…";
+  sel.innerHTML = `<option value="">${esc(head)}</option>` + list.map((p) =>
+    `<option value="${esc(p.id)}">${esc(p.name)} · ${esc(p.planned_date ? fmtShort(p.planned_date) : "tarihsiz")}${p.district ? " · " + esc(p.district) : ""}</option>`).join("");
+  // Tek sonuç kaldıysa onu seç
+  sel.value = list.some((p) => p.id === keep) ? keep : (words.length && list.length === 1 ? list[0].id : "");
+  updatePhotoQuota();
+}
 function openPhotoForm(placeId = "") {
   const f = $("#form-photo"); f.reset(); hideError($("#photo-error")); pendingFiles = []; clearPreviews(); renderPreviews();
   // En yeni çekim üstte; iptal edilenler listelenmez
-  const list = state.places.filter((p) => p.status !== "iptal" || p.id === placeId)
+  photoPlaces = state.places.filter((p) => p.status !== "iptal" || p.id === placeId)
     .sort((a, b) => (b.planned_date || "").localeCompare(a.planned_date || ""));
-  f.place.innerHTML = `<option value="">Merdiven seçin…</option>` + list.map((p) =>
-    `<option value="${esc(p.id)}">${esc(p.name)} · ${esc(p.planned_date ? fmtShort(p.planned_date) : "tarihsiz")}${p.district ? " · " + esc(p.district) : ""}</option>`).join("");
-  f.place.value = placeId;
+  $("#photo-place-q").value = "";
+  fillPhotoPlaces(placeId);
   f.author.value = profileName();
   updatePhotoQuota();
   $("#dlg-photo").showModal();
@@ -1229,6 +1242,8 @@ function bind() {
   $("#form-place").addEventListener("submit", submitPlace);
   $("#form-photo").addEventListener("submit", submitPhotos);
   $("#form-photo").place.addEventListener("change", updatePhotoQuota);
+  $("#photo-place-q").addEventListener("input", () => fillPhotoPlaces($("#form-photo").place.value));
+  $("#photo-place-q").addEventListener("keydown", (e) => { if (e.key === "Enter") e.preventDefault(); });
   $("#form-rsvp").addEventListener("submit", submitRsvp);
 
   $("#form-code").addEventListener("submit", async (e) => {
