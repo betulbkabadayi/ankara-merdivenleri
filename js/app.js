@@ -664,7 +664,9 @@ function buildPhotoPlaces(placeId = "") {
     .sort((a, b) => a.name.localeCompare(b.name, "tr"));
   f.place.innerHTML = `<option value=""></option>` + photoPlaces.map((p) => `<option value="${esc(p.id)}"></option>`).join("");
   $("#photo-place-q").value = ""; $("#photo-place-q").placeholder = photoPlaces.length ? `${photoPlaces.length} merdiven içinde ara…` : "Merdiven ara…";
-  $("#pp-add").textContent = "＋ Merdiven listede yok mu? Yeni merdiven ekle";
+  // Hiç merdiven yoksa arama kutusu gizlenir, tek ve belirgin bir "merdiven ekle" düğmesi kalır
+  $("#pp-search").classList.toggle("pp-empty", !photoPlaces.length);
+  $("#pp-add").textContent = photoPlaces.length ? "＋ Merdiven listede yok mu? Yeni merdiven ekle" : "＋ Henüz merdiven yok: önce merdiveni ekle";
   showPlaceList(false); setPhotoPlace(placeId);
 }
 // Merdiven listede yoksa: yeni merdiven formu açılır (aranan ad hazır gelir); kaydedilince fotoğraf penceresine dönülür,
