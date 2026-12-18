@@ -480,3 +480,9 @@ details.help li { margin-bottom: 4px; }
 .stats-table { width: 100%; border-collapse: collapse; font-size: 13px; margin-bottom: 10px; }
 .stats-table th, .stats-table td { text-align: left; padding: 5px 6px; border-bottom: 1px solid var(--line); }
 .stats-table td:not(:first-child), .stats-table th:not(:first-child) { text-align: right; }
+
+/* Fotoğraf ekle: aramaya göre daralan, dokunarak seçilen merdiven listesi */
+.results.place-pick { max-height: 220px; margin: 0; font-weight: 400; }
+.results.place-pick li.sel { background: #fde7b0; font-weight: 600; }
+.results.place-pick li.sel::before { content: "✓ "; }
+.results.place-pick li small { color: var(--muted, #6b7686); font-weight: 400; }

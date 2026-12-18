@@ -77,7 +77,7 @@ Karta (ya da haritadaki işarete) dokunun. Açılan sayfada bilgiler, **Yol tari
 
 *Resimdeki numaralar:*
 
-1. Hangi merdivende çektiğinizi seçin (üstteki kutuya adını yazarak arayabilirsiniz).
+1. Hangi merdivende çektiğinizi listeden dokunarak seçin (üstteki kutuya adını yazarak arayabilirsiniz).
 2. Fotoğrafı çeken (adınız otomatik gelir).
 3. Fotoğraflarınızı seçin (kişi başı en fazla 10).
 4. Seçtikleriniz önizlenir; **×** ile kaldırabilirsiniz.
@@ -85,7 +85,7 @@ Karta (ya da haritadaki işarete) dokunun. Açılan sayfada bilgiler, **Yol tari
 6. **Yükle**.
 
 **+ Ekle → Çekim fotoğrafı yükle** (ya da merdivenin sayfasından veya Fotoğraflar sekmesindeki **Fotoğraf yükle**).
-1. Hangi merdivende çektiğinizi seçin; liste uzunsa üstteki kutuya merdivenin adını ya da ilçesini yazın.
+1. Hangi merdivende çektiğinizi listeden dokunarak seçin; liste uzunsa üstteki kutuya merdivenin adını ya da ilçesini yazın. Seçtiğiniz merdiven işaretlenir ve başlığın yanında yazar.
 2. Fotoğraflarınızı seçin. Bir merdivene kişi başı **en fazla 10** fotoğraf eklenebilir; uygulama fotoğrafları kendisi küçültür.
 3. **Sergide gösterilmesine izin veriyorum** kutusunu işaretleyin (zorunlu).
 4. **Yükle**'ye basın.

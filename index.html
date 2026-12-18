@@ -16,7 +16,7 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231f2a37'/%3E%3Cpath d='M6 24h6v-5h6v-5h8' fill='none' stroke='%23f5b942' stroke-width='3'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
         integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
-  <link rel="stylesheet" href="css/style.css?v=30">
+  <link rel="stylesheet" href="css/style.css?v=31">
   <script>
     // Telefonlarda gerçekten görünen alan (adres çubuğu, alt çubuk ve klavye hariç) CSS'e aktarılır.
     (function () {
@@ -282,10 +282,11 @@
     <form id="form-photo" method="dialog" novalidate>
       <header class="dlg-head"><h2>Fotoğraf Ekle</h2><button type="button" class="x" data-close aria-label="Kapat">×</button></header>
       <div class="dlg-body">
-        <label>Hangi merdiven? *
-          <input id="photo-place-q" type="search" placeholder="Merdiven ara: ad, ilçe ya da kategori…" aria-label="Merdiven ara" autocomplete="off">
-          <select name="place" required></select>
-        </label>
+        <div class="label">Hangi merdiven? * <small id="photo-place-sel" class="muted">Henüz seçilmedi</small>
+          <input id="photo-place-q" type="search" placeholder="Ara: merdiven adı, ilçe ya da kategori…" aria-label="Merdiven ara" autocomplete="off">
+          <ul id="photo-place-list" class="results place-pick" aria-label="Merdivenler"></ul>
+          <select name="place" hidden aria-hidden="true" tabindex="-1"></select>
+        </div>
         <p id="photo-quota" class="muted" hidden></p>
         <label>Fotoğrafı çeken * <input name="author" maxlength="60" required placeholder="Ad Soyad" autocomplete="name"></label>
         <label>Fotoğraflar * <small class="muted">(bir merdivene kişi başı en fazla 10)</small>
@@ -344,10 +345,10 @@
         </details>
 
         <details class="help"><summary>5. Çekimden sonra fotoğraf yüklemek</summary>
-          <figure class="shot"><img src="img/kilavuz/fotograf-yukle.svg" alt="Çekim fotoğrafı yükleme penceresi" loading="lazy" width="360" height="640"><figcaption><ol class="legend"><li>Hangi merdivende çektiğinizi seçin (üstteki kutuya adını yazarak arayabilirsiniz).</li><li>Fotoğrafı çeken (adınız otomatik gelir).</li><li>Fotoğraflarınızı seçin (kişi başı en fazla 10).</li><li>Seçtikleriniz önizlenir; <b>×</b> ile kaldırabilirsiniz.</li><li>Sergi izni kutusunu işaretleyin (zorunlu).</li><li><b>Yükle</b>.</li></ol></figcaption></figure>
+          <figure class="shot"><img src="img/kilavuz/fotograf-yukle.svg" alt="Çekim fotoğrafı yükleme penceresi" loading="lazy" width="360" height="640"><figcaption><ol class="legend"><li>Hangi merdivende çektiğinizi listeden dokunarak seçin (üstteki kutuya adını yazarak arayabilirsiniz).</li><li>Fotoğrafı çeken (adınız otomatik gelir).</li><li>Fotoğraflarınızı seçin (kişi başı en fazla 10).</li><li>Seçtikleriniz önizlenir; <b>×</b> ile kaldırabilirsiniz.</li><li>Sergi izni kutusunu işaretleyin (zorunlu).</li><li><b>Yükle</b>.</li></ol></figcaption></figure>
           <p><b>+ Ekle → Çekim fotoğrafı yükle</b> (ya da merdivenin sayfasından veya Fotoğraflar sekmesindeki <b>Fotoğraf yükle</b>).</p>
           <ol>
-            <li>Hangi merdivende çektiğinizi seçin; liste uzunsa üstteki kutuya merdivenin adını ya da ilçesini yazın.</li>
+            <li>Hangi merdivende çektiğinizi listeden dokunarak seçin; liste uzunsa üstteki kutuya merdivenin adını ya da ilçesini yazın. Seçtiğiniz merdiven işaretlenir ve başlığın yanında yazar.</li>
             <li>Fotoğraflarınızı seçin. Bir merdivene kişi başı <b>en fazla 10</b> fotoğraf eklenebilir; uygulama fotoğrafları kendisi küçültür.</li>
             <li><b>Sergide gösterilmesine izin veriyorum</b> kutusunu işaretleyin (zorunlu).</li>
             <li><b>Yükle</b>'ye basın.</li>
@@ -440,6 +441,6 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
           integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
   <script src="js/config.js?v=3"></script>
-  <script type="module" src="js/app.js?v=37"></script>
+  <script type="module" src="js/app.js?v=38"></script>
 </body>
 </html>
