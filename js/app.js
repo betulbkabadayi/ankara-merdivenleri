@@ -377,9 +377,13 @@ function renderPreviews() {
   updatePhotoQuota(); // "N tane daha ekleyebilirsiniz" seçime göre anlık güncellenir
 }
 
-function openPlaceForm(place = null) {
+// opts.name: ad kutusu önceden doldurulur; opts.onSaved(id): yeni yer kaydedilince çağrılır (fotoğraf penceresinden gelindiyse oraya dönmek için)
+let afterPlaceSave = null;
+function openPlaceForm(place = null, opts = {}) {
   const f = $("#form-place");
+  afterPlaceSave = place ? null : opts.onSaved || null;
   fillCategorySelect(); f.reset(); hideError($("#place-error")); pick = null; editingId = place ? place.id : null; dupAck = "";
+  if (!place && opts.name) f.name.value = opts.name;
   $("#place-title").textContent = place ? "Yeri Düzenle" : "Yer Ekle";
   $("#place-submit").textContent = place ? "Güncelle" : "Kaydet";
   $("#loc-block").hidden = false;
@@ -461,7 +465,8 @@ async function submitPlace(e) {
     $("#dlg-place").close();
     toast("Yer eklendi, teşekkürler!");
     await reload();
-    map.setView([d.lat, d.lng], 15);
+    const cb = afterPlaceSave; afterPlaceSave = null;
+    if (cb) cb(id); else map.setView([d.lat, d.lng], 15);
   } catch (err) {
     showError(errBox, err.message);
   } finally {
@@ -647,17 +652,31 @@ function fillPhotoPlaces() {
   $("#photo-place-list").innerHTML = list.length ? list.map((p) =>
     `<li role="option" data-id="${esc(p.id)}"><span class="pp-dot" style="--c:${esc(catColor(p.category))}" aria-hidden="true"></span>${esc(p.name)}</li>`).join("")
     : `<li class="empty">${photoPlaces.length ? "Eşleşen merdiven yok. Başka bir kelime deneyin." : "Henüz merdiven eklenmemiş."}</li>`;
+  const q = $("#photo-place-q").value.trim();
+  $("#pp-add").textContent = q ? `＋ “${q.length > 40 ? q.slice(0, 40) + "…" : q}” adıyla yeni merdiven ekle` : "＋ Merdiven listede yok mu? Yeni merdiven ekle";
   ppAct = words.length && list.length ? 0 : -1; // yazınca ilk sonuç hazır: Enter ile seçilir
   markPlaceRow();
 }
-function openPhotoForm(placeId = "") {
-  const f = $("#form-photo"); f.reset(); hideError($("#photo-error")); pendingFiles = []; clearPreviews(); renderPreviews();
-  // Ada göre alfabetik; iptal edilenler listelenmez
+// Seçilebilir merdivenler: ada göre alfabetik; iptal edilenler listelenmez
+function buildPhotoPlaces(placeId = "") {
+  const f = $("#form-photo");
   photoPlaces = state.places.filter((p) => p.status !== "iptal" || p.id === placeId)
     .sort((a, b) => a.name.localeCompare(b.name, "tr"));
   f.place.innerHTML = `<option value=""></option>` + photoPlaces.map((p) => `<option value="${esc(p.id)}"></option>`).join("");
   $("#photo-place-q").value = ""; $("#photo-place-q").placeholder = photoPlaces.length ? `${photoPlaces.length} merdiven içinde ara…` : "Merdiven ara…";
+  $("#pp-add").textContent = "＋ Merdiven listede yok mu? Yeni merdiven ekle";
   showPlaceList(false); setPhotoPlace(placeId);
+}
+// Merdiven listede yoksa: yeni merdiven formu açılır (aranan ad hazır gelir); kaydedilince fotoğraf penceresine dönülür,
+// yeni merdiven seçili gelir ve seçilen fotoğraflar korunur.
+function addPlaceFromPhotoForm() {
+  const name = $("#photo-place-q").value.trim();
+  showPlaceList(false);
+  openPlaceForm(null, { name, onSaved: (id) => { buildPhotoPlaces(id); toast("Merdiven eklendi. Şimdi fotoğraflarını yükleyebilirsin."); } });
+}
+function openPhotoForm(placeId = "") {
+  const f = $("#form-photo"); f.reset(); hideError($("#photo-error")); pendingFiles = []; clearPreviews(); renderPreviews();
+  buildPhotoPlaces(placeId);
   f.author.value = profileName();
   updatePhotoQuota();
   $("#dlg-photo").showModal();
@@ -1353,6 +1372,7 @@ function bind() {
     } else if (e.key === "Escape" && open) { e.preventDefault(); e.stopPropagation(); showPlaceList(false); }
   });
   $("#photo-place-list").addEventListener("click", (e) => { const li = e.target.closest("li[data-id]"); if (li) setPhotoPlace(li.dataset.id); });
+  $("#pp-add").addEventListener("click", addPlaceFromPhotoForm);
   $("#pp-change").addEventListener("click", () => { setPhotoPlace(""); ppq.focus(); showPlaceList(true); });
   // Başka bir alana geçilince liste kapanır
   $("#dlg-photo").addEventListener("focusin", (e) => { if (!e.target.closest("#pp-search")) showPlaceList(false); });
