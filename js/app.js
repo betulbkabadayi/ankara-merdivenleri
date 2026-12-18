@@ -596,24 +596,39 @@ function updatePhotoQuota() {
 // Merdiven listesinde arama: Türkçe harf ve büyük/küçük harf farkı gözetmez ("kugulu" -> "Kuğulu")
 let photoPlaces = [];
 const fold = (s) => String(s || "").toLocaleLowerCase("tr").replace(/[ıİ]/g, "i").replace(/ğ/g, "g").replace(/ü/g, "u").replace(/ş/g, "s").replace(/ö/g, "o").replace(/ç/g, "c").replace(/â/g, "a").replace(/î/g, "i").replace(/û/g, "u");
-// Seçim görünür bir listeden dokunarak yapılır; değer gizli <select name="place"> içinde tutulur
-// (açılır liste telefonda arama kutusuyla birlikte iyi çalışmıyordu).
+// Merdiven seçici: arama kutusuna dokununca liste açılır, seçilince liste kapanıp seçilen merdiven kart olarak görünür
+// ("Değiştir" ile geri açılır). Değer gizli <select name="place"> içinde tutulur.
+let ppAct = -1; // klavyeyle vurgulanan satır
+const ppRows = () => $$("#photo-place-list li[data-id]");
+function markPlaceRow() {
+  ppRows().forEach((li, i) => li.classList.toggle("act", i === ppAct));
+  ppRows()[ppAct]?.scrollIntoView({ block: "nearest" });
+}
+function showPlaceList(open) {
+  $("#photo-place-list").hidden = !open;
+  $("#photo-place-q").setAttribute("aria-expanded", String(open));
+  if (open) fillPhotoPlaces();
+}
 function setPhotoPlace(id) {
   const sel = $("#form-photo").place; sel.value = id || "";
   const p = photoPlaces.find((x) => x.id === sel.value);
-  $("#photo-place-sel").textContent = p ? `Seçili: ${p.name}` : "Henüz seçilmedi";
-  $$("#photo-place-list li[data-id]").forEach((li) => li.classList.toggle("sel", li.dataset.id === sel.value));
+  $("#pp-chosen").hidden = !p; $("#pp-search").hidden = !!p;
+  if (p) {
+    $("#pp-name").textContent = p.name;
+    $("#pp-chosen .pp-dot").style.setProperty("--c", catColor(p.category));
+    $("#photo-place-q").value = ""; showPlaceList(false);
+  }
   updatePhotoQuota();
 }
 function fillPhotoPlaces() {
   const words = fold($("#photo-place-q").value).split(/\s+/).filter(Boolean);
   const hit = (p) => { const hay = fold([p.name, p.district, p.address, catLabel(p.category)].join(" ")); return words.every((w) => hay.includes(w)); };
   const list = photoPlaces.filter((p) => !words.length || hit(p));
-  const cur = $("#form-photo").place.value, ul = $("#photo-place-list");
-  ul.innerHTML = list.length ? list.map((p) =>
-    `<li tabindex="0" data-id="${esc(p.id)}" class="${p.id === cur ? "sel" : ""}">${esc(p.name)}</li>`).join("")
-    : `<li class="muted">${photoPlaces.length ? "Eşleşen merdiven yok. Başka bir kelime deneyin." : "Henüz merdiven eklenmemiş."}</li>`;
-  if (words.length && list.length === 1 && cur !== list[0].id) setPhotoPlace(list[0].id); // tek sonuç kaldıysa onu seç
+  $("#photo-place-list").innerHTML = list.length ? list.map((p) =>
+    `<li role="option" data-id="${esc(p.id)}"><span class="pp-dot" style="--c:${esc(catColor(p.category))}" aria-hidden="true"></span>${esc(p.name)}</li>`).join("")
+    : `<li class="empty">${photoPlaces.length ? "Eşleşen merdiven yok. Başka bir kelime deneyin." : "Henüz merdiven eklenmemiş."}</li>`;
+  ppAct = words.length && list.length ? 0 : -1; // yazınca ilk sonuç hazır: Enter ile seçilir
+  markPlaceRow();
 }
 function openPhotoForm(placeId = "") {
   const f = $("#form-photo"); f.reset(); hideError($("#photo-error")); pendingFiles = []; clearPreviews(); renderPreviews();
@@ -621,18 +636,17 @@ function openPhotoForm(placeId = "") {
   photoPlaces = state.places.filter((p) => p.status !== "iptal" || p.id === placeId)
     .sort((a, b) => a.name.localeCompare(b.name, "tr"));
   f.place.innerHTML = `<option value=""></option>` + photoPlaces.map((p) => `<option value="${esc(p.id)}"></option>`).join("");
-  $("#photo-place-q").value = "";
-  fillPhotoPlaces(); setPhotoPlace(placeId);
+  $("#photo-place-q").value = ""; $("#photo-place-q").placeholder = photoPlaces.length ? `${photoPlaces.length} merdiven içinde ara…` : "Merdiven ara…";
+  showPlaceList(false); setPhotoPlace(placeId);
   f.author.value = profileName();
   updatePhotoQuota();
   $("#dlg-photo").showModal();
-  $("#photo-place-list li.sel")?.scrollIntoView({ block: "nearest" });
 }
 async function submitPhotos(e) {
   e.preventDefault();
   const f = e.target, err = $("#photo-error"), btn = $("#photo-submit"); hideError(err);
   const id = f.place.value, name = f.author.value.trim();
-  if (!id) return showError(err, "Fotoğrafların hangi merdivene ait olduğunu seçin.");
+  if (!id) { showError(err, "Fotoğrafların hangi merdivene ait olduğunu seçin."); $("#photo-place-q").focus(); return; }
   if (name.length < 2) return showError(err, "Fotoğrafı çeken kişinin adını yazın.");
   if (!pendingFiles.length) return showError(err, "En az bir fotoğraf seçin.");
   if (!photoRoom()) return showError(err, "Bir merdivene en fazla " + MAX_PHOTOS + " fotoğraf ekleyebilirsiniz.");
@@ -1258,11 +1272,23 @@ function bind() {
   $("#form-place").addEventListener("submit", submitPlace);
   $("#form-photo").addEventListener("submit", submitPhotos);
   $("#form-photo").place.addEventListener("change", updatePhotoQuota);
-  $("#photo-place-q").addEventListener("input", fillPhotoPlaces);
-  const pickPlace = (e) => { const li = e.target.closest("li[data-id]"); if (li) setPhotoPlace(li.dataset.id); };
-  $("#photo-place-list").addEventListener("click", pickPlace);
-  $("#photo-place-list").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); pickPlace(e); } });
-  $("#photo-place-q").addEventListener("keydown", (e) => { if (e.key === "Enter") e.preventDefault(); });
+  const ppq = $("#photo-place-q");
+  ppq.addEventListener("focus", () => showPlaceList(true));
+  ppq.addEventListener("input", () => showPlaceList(true));
+  ppq.addEventListener("keydown", (e) => {
+    const n = ppRows().length, open = !$("#photo-place-list").hidden;
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      e.preventDefault();
+      if (!open) return showPlaceList(true);
+      if (n) { ppAct = (ppAct + (e.key === "ArrowDown" ? 1 : -1) + n) % n; markPlaceRow(); }
+    } else if (e.key === "Enter") {
+      e.preventDefault(); const li = ppRows()[ppAct]; if (li) setPhotoPlace(li.dataset.id);
+    } else if (e.key === "Escape" && open) { e.preventDefault(); e.stopPropagation(); showPlaceList(false); }
+  });
+  $("#photo-place-list").addEventListener("click", (e) => { const li = e.target.closest("li[data-id]"); if (li) setPhotoPlace(li.dataset.id); });
+  $("#pp-change").addEventListener("click", () => { setPhotoPlace(""); ppq.focus(); showPlaceList(true); });
+  // Başka bir alana geçilince liste kapanır
+  $("#dlg-photo").addEventListener("focusin", (e) => { if (!e.target.closest("#pp-search")) showPlaceList(false); });
   $("#form-rsvp").addEventListener("submit", submitRsvp);
 
   $("#form-code").addEventListener("submit", async (e) => {

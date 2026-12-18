@@ -481,8 +481,16 @@ details.help li { margin-bottom: 4px; }
 .stats-table th, .stats-table td { text-align: left; padding: 5px 6px; border-bottom: 1px solid var(--line); }
 .stats-table td:not(:first-child), .stats-table th:not(:first-child) { text-align: right; }
 
-/* Fotoğraf ekle: aramaya göre daralan, dokunarak seçilen merdiven listesi */
-.results.place-pick { max-height: 220px; margin: 0; font-weight: 400; }
-.results.place-pick li.sel { background: #fde7b0; font-weight: 600; }
-.results.place-pick li.sel::before { content: "✓ "; }
-.results.place-pick li small { color: var(--muted, #6b7686); font-weight: 400; }
+/* Fotoğraf ekle: merdiven seçici (arama kutusu + açılan liste; seçilince kart) */
+.pp-field { position: relative; }
+.pp-field input { padding-left: 38px; min-height: 46px; font-size: 15px; border-radius: 12px; }
+.pp-ico { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); font-size: 15px; pointer-events: none; opacity: .65; }
+.pp-list { list-style: none; margin: 6px 0 0; padding: 4px; border: 1px solid var(--line); border-radius: 12px; background: #fff; max-height: 240px; overflow: auto; box-shadow: var(--shadow); font-weight: 400; }
+.pp-list li { display: flex; align-items: center; gap: 10px; min-height: 46px; padding: 8px 10px; border-radius: 9px; cursor: pointer; font-size: 14px; font-weight: 600; color: var(--ink); overflow-wrap: anywhere; }
+.pp-list li:hover, .pp-list li.act { background: #fff4d6; }
+.pp-list li.empty { cursor: default; justify-content: center; font-weight: 400; color: var(--muted); text-align: center; }
+.pp-list li.empty:hover { background: none; }
+.pp-dot { width: 10px; height: 10px; border-radius: 50%; flex: none; background: var(--c, var(--muted)); }
+.pp-chosen { display: flex; align-items: center; gap: 10px; border: 2px solid var(--accent); background: #fffaf0; border-radius: 12px; padding: 6px 8px 6px 12px; min-height: 52px; }
+.pp-chosen .pp-name { flex: 1; font-weight: 700; font-size: 15px; overflow-wrap: anywhere; }
+.pp-chosen .pp-name::before { content: "✓ "; color: var(--ok); }
