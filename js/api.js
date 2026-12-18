@@ -200,8 +200,12 @@ const remote = {
         ...(this.ext2 ? { p_photographer: meta.photographer || null, p_consent: true } : {}),
         ...(meta.code ? { p_code: meta.code } : {}),
       });
-      if (id) identity.addMine("photos", id);
-      return id;
+      // Dönen değer beklenen kimlik değilse (dizi/nesne vb.) ya da boşsa, kimlik dosya yolundan sorgulanır; bu cihazın "benim" listesi hiç boş kalmasın
+      const isId = (v) => typeof v === "string" && /^[0-9a-f-]{36}$/i.test(v);
+      let pid = isId(id) ? id : (Array.isArray(id) ? id.find(isId) : id && typeof id === "object" ? Object.values(id).find(isId) : null);
+      if (!pid) pid = (await this.request("/rest/v1/place_photos?select=id&path=eq." + encodeURIComponent(path)).catch(() => []))?.[0]?.id;
+      if (pid) identity.addMine("photos", pid);
+      return pid || id;
     } catch (e) { await this.removeFiles([path]); throw e; } // kayıt reddedilirse yüklenen dosyalar temizlenir
   },
   // ---- Sergi oylaması (gizli oy: sunucu oy verenin kimliğini saklamaz)

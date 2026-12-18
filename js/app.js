@@ -31,8 +31,12 @@ const catColor = (id) => { const c = catById(id); return safeColor(c?.color) || 
 const inCat = (p, sel) => !sel || p.category === sel || catById(p.category)?.parent_id === sel;
 const canEditCat = (c) => isAdmin() || identity.mine("categories").has(c.id);
 const myPhotoIds = () => identity.mine("photos");
-// Fotoğrafı yalnızca yükleyen cihaz ya da yönetici silebilir (sunucu da aynısını denetler).
-const canDeletePhoto = (ph) => isAdmin() || myPhotoIds().has(ph.id);
+// Fotoğrafı yalnızca yükleyen cihaz ya da yönetici silebilir (asıl denetimi sunucu yapar).
+// Bu cihazın "benim" listesinde yoksa bile, "Fotoğrafı çeken" adı bu cihazdaki adınla aynıysa düğme gösterilir;
+// başka cihazdan yüklenmişse sunucu reddeder ve açıklayıcı bir mesaj çıkar.
+const sameName = (a, b) => { const n = (s) => String(s || "").toLocaleLowerCase("tr").replace(/\s+/g, " ").trim(); return !!n(a) && n(a) === n(b); };
+const canDeletePhoto = (ph) => isAdmin() || myPhotoIds().has(ph.id) || sameName(ph.photographer, profileName());
+const photoById = (id) => state.places.flatMap((p) => p.place_photos || []).find((ph) => ph.id === id);
 
 // ------------------------------------------------------------------ yardımcılar
 const pad = (n) => String(n).padStart(2, "0");
@@ -1055,7 +1059,7 @@ function showLb() {
   $("#lb-count").textContent = multi ? `${lbIdx + 1} / ${lbList.length}` : "";
   $("#lb-prev").hidden = !multi; $("#lb-next").hidden = !multi;
   // Silme: yalnızca kendi yüklediğin fotoğrafta (yönetici hepsinde); sunucu da aynısını denetler
-  $("#lb-del").hidden = !(x.id && canDeletePhoto({ id: x.id }));
+  $("#lb-del").hidden = !(x.id && canDeletePhoto(photoById(x.id) || { id: x.id }));
   if (multi) { lbPreload(lbIdx + 1); lbPreload(lbIdx - 1); setTimeout(() => { if (tok === lbTok) { lbPreload(lbIdx + 2); lbPreload(lbIdx - 2); } }, 300); }
 }
 function lbStep(d) { if (lbList.length < 2) return; lbIdx = (lbIdx + d + lbList.length) % lbList.length; showLb(); }
