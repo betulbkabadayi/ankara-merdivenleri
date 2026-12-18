@@ -29,7 +29,7 @@ Bu uygulama, Ankara'daki merdivenleri birlikte keşfetmek, çekim planlamak ve �
 
 - **+ Ekle** (telefonda sağ altta, bilgisayarda üstte): yeni merdiven önermek ya da çekim fotoğrafı yüklemek için.
 - **Sekmeler:** *Merdivenler* (liste), *Harita* ve *Fotoğraflar*.
-- **Kategori çipleri:** "Tümü", "Dış mekan", "İç mekan" ve eklenenler. Bir ana kategoriye dokununca altkategorileri açılır.
+- **Kategori çipleri:** "Tümü", "Dış mekan", "İç mekan", "Diğer" ve eklenenler. Bir ana kategoriye dokununca altkategorileri açılır.
 - **Arama ve Filtre:** yer, ilçe ya da kişi arayın. *Filtre* ile durum, tarih ve "Eklediklerim" seçilir.
 - Listede merdivenler **Bu hafta / Daha sonra / Tarihi belirlenmemiş / Geçmiş** gruplarında durur. Kartın solundaki renk kategoridir.
 

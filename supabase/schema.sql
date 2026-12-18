@@ -99,6 +99,9 @@ insert into public.categories (id, name, color, sort) values
   ('dis_mekan', 'Dış mekan', '#d9641e', 1),
   ('ic_mekan',  'İç mekan',  '#2563c9', 2)
 on conflict (id) do nothing;
+insert into public.categories (id, name, color, sort)
+select 'diger', 'Diğer', '#6b7280', 3
+where not exists (select 1 from public.categories where name = 'Diğer');
 
 alter table public.categories enable row level security;
 drop policy if exists categories_read on public.categories;

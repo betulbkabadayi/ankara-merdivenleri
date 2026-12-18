@@ -38,6 +38,7 @@ const thumbPath = (path) => path.replace(/\.jpg$/, "_t.jpg");
 export const DEFAULT_CATS = [
   { id: "dis_mekan", name: "Dış mekan", parent_id: null, color: "#d9641e", sort: 1 },
   { id: "ic_mekan", name: "İç mekan", parent_id: null, color: "#2563c9", sort: 2 },
+  { id: "diger", name: "Diğer", parent_id: null, color: "#6b7280", sort: 3 },
 ];
 
 const ERRORS = {
@@ -161,7 +162,9 @@ const remote = {
   // ---- Kategoriler
   async listCategories() {
     if (!this.catExt) return DEFAULT_CATS;
-    return this.request("/rest/v1/categories?select=id,name,parent_id,color,sort,created_at&order=sort.asc,name.asc");
+    // "Diğer" her zaman listenin sonunda durur
+    return this.request("/rest/v1/categories?select=id,name,parent_id,color,sort,created_at&order=sort.asc,name.asc")
+      .then((rows) => [...rows.filter((c) => c.name !== "Diğer"), ...rows.filter((c) => c.name === "Diğer")]);
   },
   async addCategory(d, code) {
     const id = await this.rpc("add_category", {
