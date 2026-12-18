@@ -463,7 +463,7 @@ function renderDetail(id) {
   const past = p.status === "cekildi" || (!!p.planned_date && p.planned_date < todayStr()); // çekim yapılmış / tarihi geçmiş
   const photos = p.place_photos.map((ph) => {
     const url = api.photoUrl(ph.path);
-    const img = `<img src="${esc(api.thumbUrl(ph.path))}" onerror="this.onerror=null;this.src=this.dataset.zoom" alt="${esc(p.name)} fotoğrafı" title="${esc(ph.photographer && !hideNames() ? "Fotoğraf: " + ph.photographer : "")}" data-zoom="${esc(url)}" loading="lazy">`;
+    const img = `<img src="${esc(api.thumbUrl(ph.path))}" onerror="this.onerror=null;this.src=this.dataset.zoom" alt="${esc(p.name)} fotoğrafı" title="${esc(ph.photographer && !hideNames() ? "Fotoğraf: " + ph.photographer : "")}" data-zoom="${esc(url)}" data-pid="${esc(ph.id)}" loading="lazy">`;
     return `<div class="thumb">${img}
       ${canDeletePhoto(ph, p) ? `<button type="button" data-act="del-photo" data-id="${esc(ph.id)}" aria-label="Fotoğrafı sil">×</button>` : ""}</div>`;
   }).join("");
@@ -986,12 +986,13 @@ function renderGallery() {
   const catOpts = []; for (const r of catRoots()) catOpts.push(r, ...catChildren(r.id));
   const option = (v, label, cur) => `<option value="${esc(v)}"${cur === v ? " selected" : ""}>${esc(label)}</option>`;
   const card = (x) => `<figure class="pcard">
-      <img src="${esc(api.thumbUrl(x.path))}" onerror="this.onerror=null;this.src=this.dataset.zoom" data-zoom="${esc(api.photoUrl(x.path))}" alt="${esc(x.place.name)} fotoğrafı" loading="lazy">
+      <img src="${esc(api.thumbUrl(x.path))}" onerror="this.onerror=null;this.src=this.dataset.zoom" data-zoom="${esc(api.photoUrl(x.path))}" data-pid="${esc(x.id)}" alt="${esc(x.place.name)} fotoğrafı" loading="lazy">
       <figcaption>
         <button type="button" class="linkbtn" data-act="gal-place" data-id="${esc(x.place.id)}">${esc(x.place.name)}</button>
         <span class="muted">${esc(catLabel(x.place.category))}</span>
         ${blind || !x.photographer ? "" : `<span>📷 ${esc(x.photographer)}</span>`}
         ${x.created_at ? `<span class="muted">${esc(fmtShort(x.created_at.slice(0, 10)))}</span>` : ""}
+        ${canDeletePhoto(x) ? `<button type="button" class="pdel" data-act="gal-del" data-id="${esc(x.id)}">🗑 Sil</button>` : ""}
       </figcaption></figure>`;
   const pane = $("#photos-pane"), sc = pane.scrollTop;
   $("#gallery").innerHTML = `
@@ -1012,19 +1013,49 @@ function renderGallery() {
 }
 
 // ------------------------------------------------------------------ fotoğraf önizleme (aynı sayfada)
-let lbList = [], lbIdx = 0;
+// Hız: tam boyutlu fotoğraf inene kadar listedeki küçük önizleme hemen gösterilir (zaten önbellekte),
+// yanındaki fotoğraflar arkadan önceden indirilir; böylece ‹ › ve kaydırma anında açılır.
+let lbList = [], lbIdx = 0, lbTok = 0;
+const lbLoaded = new Set(), lbAsked = new Set();
+function lbPreload(i) {
+  const x = lbList[(i + lbList.length) % lbList.length];
+  if (!x || lbAsked.has(x.src)) return;
+  lbAsked.add(x.src);
+  const im = new Image(); im.decoding = "async"; im.onload = () => lbLoaded.add(x.src); im.onerror = () => lbAsked.delete(x.src); im.src = x.src;
+}
 function showLb() {
-  const x = lbList[lbIdx], multi = lbList.length > 1;
-  $("#lightbox-img").src = x.src; $("#lightbox-img").alt = x.alt;
+  const x = lbList[lbIdx], multi = lbList.length > 1, img = $("#lightbox-img"), tok = ++lbTok;
+  img.alt = x.alt;
+  if (lbLoaded.has(x.src)) { img.classList.remove("lb-low"); img.src = x.src; }
+  else {
+    img.classList.add("lb-low"); img.src = x.thumb || x.src; // önce küçük hâli
+    const im = new Image(); im.decoding = "async";
+    const done = (ok) => { if (ok) lbLoaded.add(x.src); if (tok !== lbTok) return; if (ok) img.src = x.src; img.classList.remove("lb-low"); };
+    im.onload = () => done(true); im.onerror = () => done(false); im.src = x.src;
+    lbAsked.add(x.src);
+  }
   $("#lb-count").textContent = multi ? `${lbIdx + 1} / ${lbList.length}` : "";
   $("#lb-prev").hidden = !multi; $("#lb-next").hidden = !multi;
+  // Silme: yalnızca kendi yüklediğin fotoğrafta (yönetici hepsinde); sunucu da aynısını denetler
+  const del = $("#lb-del");
+  if (del.dataset.armed) { clearTimeout(+del.dataset.armed); delete del.dataset.armed; del.textContent = del.dataset.label; }
+  del.hidden = !(x.id && canDeletePhoto({ id: x.id }));
+  if (multi) { lbPreload(lbIdx + 1); lbPreload(lbIdx - 1); setTimeout(() => { if (tok === lbTok) { lbPreload(lbIdx + 2); lbPreload(lbIdx - 2); } }, 300); }
 }
-function lbStep(d) { lbIdx = (lbIdx + d + lbList.length) % lbList.length; showLb(); }
+function lbStep(d) { if (lbList.length < 2) return; lbIdx = (lbIdx + d + lbList.length) % lbList.length; showLb(); }
 function openLightbox(img) {
   const scope = img.closest(".gallery, .expo-grid, .pgrid") || img.parentElement;
-  lbList = [...scope.querySelectorAll("img[data-zoom]")].map((i) => ({ src: i.dataset.zoom, alt: i.alt }));
+  lbList = [...scope.querySelectorAll("img[data-zoom]")].map((i) => ({ src: i.dataset.zoom, thumb: i.currentSrc || i.src, alt: i.alt, id: i.dataset.pid || "" }));
   lbIdx = Math.max(0, lbList.findIndex((x) => x.src === img.dataset.zoom));
   showLb(); $("#dlg-lightbox").showModal();
+}
+async function lbDelete() {
+  const x = lbList[lbIdx]; if (!x?.id) return;
+  try { await api.deletePhoto(x.id); } catch (err) { return toast(err.message || "Fotoğraf silinemedi", true); }
+  toast("Fotoğraf silindi");
+  lbList.splice(lbIdx, 1);
+  if (!lbList.length) $("#dlg-lightbox").close(); else { lbIdx = Math.min(lbIdx, lbList.length - 1); showLb(); }
+  await reload();
 }
 
 // ------------------------------------------------------------------ sergi seçkisi + gizli oylama
@@ -1187,7 +1218,17 @@ function bind() {
   $("#lb-next").onclick = () => lbStep(1);
   lb.addEventListener("click", (e) => { if (e.target === lb || e.target.id === "lb-stage") lb.close(); });
   lb.addEventListener("keydown", (e) => { if (e.key === "ArrowLeft") lbStep(-1); else if (e.key === "ArrowRight") lbStep(1); });
-  lb.addEventListener("close", () => { $("#lightbox-img").removeAttribute("src"); });
+  lb.addEventListener("close", () => { lbTok++; $("#lightbox-img").removeAttribute("src"); });
+  $("#lb-del").onclick = (e) => armed(e.currentTarget, "Silinsin mi? Tekrar dokun", lbDelete);
+  // Parmakla yana kaydırma (iki parmak = yakınlaştırma sayılır, geçilmez)
+  let sx = 0, sy = 0, multiTouch = false;
+  const stage = $("#lb-stage");
+  stage.addEventListener("touchstart", (e) => { multiTouch = e.touches.length > 1; if (e.touches.length === 1) { sx = e.touches[0].clientX; sy = e.touches[0].clientY; } }, { passive: true });
+  stage.addEventListener("touchend", (e) => {
+    if (multiTouch || e.touches.length || e.target.closest("button")) return;
+    const t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) lbStep(dx < 0 ? 1 : -1);
+  }, { passive: true });
   $("#expo").addEventListener("click", onExpoClick);
   $("#btn-bulk").onclick = () => setBulk(!state.bulk);
   $("#b-all").onclick = () => { filtered().forEach((p) => state.sel.add(p.id)); updateBulkUi(); render(); };
@@ -1237,6 +1278,10 @@ function bind() {
     const el = e.target.closest("[data-act]"); if (!el) return;
     if (el.dataset.act === "gal-more") { gal.limit += 48; renderGallery(); }
     else if (el.dataset.act === "gal-place") openDetail(el.dataset.id);
+    else if (el.dataset.act === "gal-del") armed(el, "Silinsin mi? Tekrar dokun", async () => {
+      try { await api.deletePhoto(el.dataset.id); toast("Fotoğraf silindi"); await reload(); }
+      catch (err) { toast(err.message || "Fotoğraf silinemedi", true); }
+    });
     else if (el.dataset.act === "gal-upload") openPhotoForm(gal.place);
   });
   $("#btn-cats").onclick = openCats;
