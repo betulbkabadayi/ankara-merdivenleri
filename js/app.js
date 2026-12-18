@@ -96,7 +96,7 @@ function downloadIcs(p) {
 }
 async function sharePlace(p) {
   const url = shareUrl(p);
-  const text = `${p.name} · ${fmtShort(p.planned_date)}${p.meet_time ? " " + hhmm(p.meet_time) : ""}`;
+  const text = p.planned_date ? `${p.name} · ${fmtShort(p.planned_date)}${p.meet_time ? " " + hhmm(p.meet_time) : ""}` : p.name;
   if (navigator.share) {
     try { await navigator.share({ title: p.name, text, url }); return; } catch (e) { if (e.name === "AbortError") return; }
   }
@@ -605,15 +605,15 @@ function fillPhotoPlaces() {
   const list = photoPlaces.filter((p) => !words.length || hit(p));
   const cur = $("#form-photo").place.value, ul = $("#photo-place-list");
   ul.innerHTML = list.length ? list.map((p) =>
-    `<li tabindex="0" data-id="${esc(p.id)}" class="${p.id === cur ? "sel" : ""}">${esc(p.name)} <small>· ${esc(p.planned_date ? fmtShort(p.planned_date) : "tarihsiz")}${p.district ? " · " + esc(p.district) : ""}</small></li>`).join("")
+    `<li tabindex="0" data-id="${esc(p.id)}" class="${p.id === cur ? "sel" : ""}">${esc(p.name)}</li>`).join("")
     : `<li class="muted">${photoPlaces.length ? "Eşleşen merdiven yok. Başka bir kelime deneyin." : "Henüz merdiven eklenmemiş."}</li>`;
   if (words.length && list.length === 1 && cur !== list[0].id) setPhotoPlace(list[0].id); // tek sonuç kaldıysa onu seç
 }
 function openPhotoForm(placeId = "") {
   const f = $("#form-photo"); f.reset(); hideError($("#photo-error")); pendingFiles = []; clearPreviews(); renderPreviews();
-  // En yeni çekim üstte; iptal edilenler listelenmez
+  // Ada göre alfabetik; iptal edilenler listelenmez
   photoPlaces = state.places.filter((p) => p.status !== "iptal" || p.id === placeId)
-    .sort((a, b) => (b.planned_date || "").localeCompare(a.planned_date || ""));
+    .sort((a, b) => a.name.localeCompare(b.name, "tr"));
   f.place.innerHTML = `<option value=""></option>` + photoPlaces.map((p) => `<option value="${esc(p.id)}"></option>`).join("");
   $("#photo-place-q").value = "";
   fillPhotoPlaces(); setPhotoPlace(placeId);
