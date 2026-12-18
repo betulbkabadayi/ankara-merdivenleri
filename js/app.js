@@ -1,4 +1,4 @@
-import { api, identity, isDemo, resizeImage, searchAddress, DEFAULT_CATS } from "./api.js?v=23";
+import { api, identity, isDemo, resizeImage, searchAddress, DEFAULT_CATS } from "./api.js?v=24";
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -8,6 +8,10 @@ const STATUS = { onerildi: "Önerildi", cekildi: "Çekildi", iptal: "İptal" };
 const ANKARA = { lat: 39.9208, lng: 32.8541 };
 const BOUNDS = { latMin: 39.0, latMax: 40.8, lngMin: 31.0, lngMax: 34.0 };
 const MAX_PHOTOS = 10; // bir kişinin bir merdivene ekleyebileceği fotoğraf sayısı
+// Geçici olarak kapatılan özellikler: true yapınca geri gelir (veriler silinmedi, yalnızca gizli).
+//  rsvp: "Katılacağım", katılımcı listesi, kontenjan, "Katıldıklarım" filtresi
+//  detailPhotoUpload: merdivenin sayfasından fotoğraf yükleme (yükleme + Ekle ve Fotoğraflar sekmesinden yapılır)
+const FEATURES = { rsvp: false, detailPhotoUpload: false };
 
 const state = { places: [], cats: DEFAULT_CATS.map((c) => ({ ...c })), codeRequired: false, cat: "", q: "", status: "aktif", when: "", mine: false, mineP: false, view: "list", detailId: null, bulk: false, sel: new Set() };
 
@@ -206,7 +210,7 @@ function cardHtml(p) {
       ${soon ? `<span class="badge soon">${esc(soon)}</span>` : ""}
       ${p.meet_time ? `<span>🕙 ${esc(hhmm(p.meet_time))}</span>` : ""}
       <span>${esc(catLabel(p.category))}${p.district ? " · " + esc(p.district) : ""}</span>
-      <span>👥 ${esc(cap)} katılımcı</span>
+      ${FEATURES.rsvp ? `<span>👥 ${esc(cap)} katılımcı</span>` : ""}
       ${photos.length ? `<span>📷 ${photos.length} fotoğraf</span>` : ""}
       <span>Öneren: ${esc(p.author_name)}</span>
       ${p.status !== "onerildi" ? `<span class="badge ${esc(p.status)}">${esc(STATUS[p.status])}</span>` : ""}
@@ -361,6 +365,7 @@ function openPlaceForm(place = null) {
   $$(".ext-only", f).forEach((el) => (el.hidden = !api.ext));
   $("#place-photo-hint").hidden = !!place; $("#status-wrap").hidden = !place;
   f.author.closest("label").hidden = !!place;
+  f.max_attendees.closest("label").hidden = !FEATURES.rsvp; // kontenjan yalnızca katılım açıkken
   $("#addr-results").hidden = true;
   if (place) {
     f.name.value = place.name; f.category.value = place.category; f.planned_date.value = place.planned_date || "";
@@ -395,7 +400,7 @@ function placeFormData(f) {
 function validatePlace(d, isEdit) {
   if (d.name.length < 2) return "Mekan adı en az 2 karakter olmalı.";
   if (!catById(d.category)) return "Kategori seçin.";
-  if (d.planned_date ? !/^\d{4}-\d{2}-\d{2}$/.test(d.planned_date) : !isEdit) return "Önerilen çekim tarihini seçin.";
+  if (d.planned_date && !/^\d{4}-\d{2}-\d{2}$/.test(d.planned_date)) return "Çekim tarihi geçersiz.";
   if (pick == null || !inBounds(d.lat, d.lng)) return pick == null ? "Haritada konumu işaretleyin." : "Konum Ankara çevresinde olmalı.";
   if (!isEdit && d.author.length < 2) return "Adınızı yazın.";
   if (d.max_attendees != null && !(d.max_attendees >= 1 && d.max_attendees <= 100)) return "Kontenjan 1-100 arasında olmalı.";
@@ -476,6 +481,13 @@ function renderDetail(id) {
         <textarea id="comment-body" rows="2" maxlength="500" placeholder="Yorum yaz…" aria-label="Yorum">${esc(draft.body)}</textarea>
         <button type="button" class="btn ghost" data-act="add-comment">Yorum gönder</button>
       </div>`;
+  const mainBtn = past
+    ? (!FEATURES.detailPhotoUpload || p.status === "iptal" ? "" : `<button type="button" class="btn primary" data-act="add-photo" ${canAdd ? "" : "disabled"}>${canAdd ? `📷 Fotoğraf yükle${myCount ? ` (${myCount}/${MAX_PHOTOS})` : ""}` : "Fotoğraf sınırına ulaştınız"}</button>`)
+    : !FEATURES.rsvp ? ""
+    : joined
+      ? `<button type="button" class="btn ghost" data-act="leave-mine">Katılmayacağım</button>`
+      : `<button type="button" class="btn primary" data-act="join" ${full || p.status === "iptal" ? "disabled" : ""}>${full ? "Kontenjan dolu" : "Katılacağım"}</button>`;
+  const footer = (mineP ? `<button type="button" class="btn danger" data-act="del-place">Sil</button><button type="button" class="btn ghost" data-act="edit">Düzenle</button>` : "") + mainBtn;
   box.innerHTML = `
     <header class="dlg-head"><h2>${esc(p.name)}</h2><button type="button" class="x" data-close aria-label="Kapat">×</button></header>
     <div class="dlg-body">
@@ -497,23 +509,16 @@ function renderDetail(id) {
         ${p.planned_date ? `<button type="button" class="btn ghost" data-act="ics">Takvime ekle</button>
         <a class="btn ghost" href="${esc(googleCalUrl(p))}" target="_blank" rel="noopener">Google Takvim</a>` : ""}
       </div>
-      <div class="section-title">Katılacaklar (${n}${p.max_attendees ? "/" + p.max_attendees : ""})</div>
-      ${n ? `<ul class="people">${people}</ul>` : `<p class="muted">Henüz kimse katılmadı.</p>`}
-      ${canAdd && !past ? `<div class="add-photos">
+      ${FEATURES.rsvp ? `<div class="section-title">Katılacaklar (${n}${p.max_attendees ? "/" + p.max_attendees : ""})</div>
+      ${n ? `<ul class="people">${people}</ul>` : `<p class="muted">Henüz kimse katılmadı.</p>`}` : ""}
+      ${FEATURES.detailPhotoUpload && canAdd && !past ? `<div class="add-photos">
         <div class="section-title">Fotoğraf ekle</div>
         <p class="muted"><small>Bu merdivende çektiğiniz fotoğrafları ekleyin; herkes ekleyebilir. Bir merdivene en fazla ${MAX_PHOTOS} fotoğraf ekleyebilirsiniz (şu an ${myCount}).</small></p>
         <div><button type="button" class="btn ghost" data-act="add-photo">📷 Fotoğraf yükle</button></div></div>` : ""}
       ${commentsHtml}
       <p id="detail-error" class="form-error" role="alert" hidden></p>
     </div>
-    <footer class="dlg-foot">
-      ${mineP ? `<button type="button" class="btn danger" data-act="del-place">Sil</button><button type="button" class="btn ghost" data-act="edit">Düzenle</button>` : ""}
-      ${past
-        ? (p.status === "iptal" ? "" : `<button type="button" class="btn primary" data-act="add-photo" ${canAdd ? "" : "disabled"}>${canAdd ? `📷 Fotoğraf yükle${myCount ? ` (${myCount}/${MAX_PHOTOS})` : ""}` : "Fotoğraf sınırına ulaştınız"}</button>`)
-        : joined
-          ? `<button type="button" class="btn ghost" data-act="leave-mine">Katılmayacağım</button>`
-          : `<button type="button" class="btn primary" data-act="join" ${full || p.status === "iptal" ? "disabled" : ""}>${full ? "Kontenjan dolu" : "Katılacağım"}</button>`}
-    </footer>`;
+    ${footer ? `<footer class="dlg-foot">${footer}</footer>` : ""}`;
 }
 
 function openDetail(id) {
@@ -1247,14 +1252,14 @@ function bind() {
     ul.hidden = false; ul.innerHTML = `<li class="muted">Aranıyor…</li>`;
     try {
       const res = await searchAddress(q);
-      ul.innerHTML = res.length ? "" : `<li class="muted">Sonuç bulunamadı.</li>`;
+      ul.innerHTML = res.length ? "" : `<li class="muted">Sonuç bulunamadı. Yalnızca cadde/sokak adını ya da yakındaki bilinen bir yeri (park, cami, okul) yazmayı deneyin; Google Maps bağlantısı ya da koordinat da yapıştırabilirsiniz. Ya da haritaya dokunun.</li>`;
       for (const r of res) {
         const li = document.createElement("li"); li.tabIndex = 0; li.textContent = r.name;
         const choose = () => {
           ul.hidden = true;
           if (!inBounds(r.lat, r.lng)) return toast("Bu konum Ankara çevresinde değil.", true);
           setPick(r.lat, r.lng, 17);
-          const f = $("#form-place"); if (!f.address.value) f.address.value = r.name.split(",").slice(0, 3).join(",").trim();
+          const f = $("#form-place"); if (!f.address.value && !r.name.startsWith("Koordinat")) f.address.value = r.name.split(",").slice(0, 3).join(",").trim();
         };
         li.onclick = choose; li.onkeydown = (ev) => { if (ev.key === "Enter") choose(); };
         ul.append(li);
@@ -1292,6 +1297,7 @@ function bind() {
 // ------------------------------------------------------------------ başlangıç
 (async function main() {
   $("#demo-banner").hidden = !isDemo;
+  if (!FEATURES.rsvp) $("#f-mine").closest("label").hidden = true;
   updateAdminUi();
   initMap(); bind(); updateMeUi(); setView(state.view);
   const info = await api.init(); state.codeRequired = info.codeRequired;

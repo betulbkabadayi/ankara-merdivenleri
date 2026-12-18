@@ -7,16 +7,16 @@ Kullanım kılavuzu: [KULLANIM.md](KULLANIM.md) (uygulamanın içinde de var: sa
 
 ## Özellikler
 - Tek **+ Ekle** düğmesi (telefonda sağ altta yuvarlak): "Yeni merdiven öner" ya da "Çekim fotoğrafı yükle"
-- Ad bir kez girilir (altta "👤 Ad · değiştir"); katılım, fotoğraf, yorum ve önerilerde otomatik yazılır
+- Ad bir kez girilir (altta "👤 Ad · değiştir"); fotoğraf, yorum ve önerilerde otomatik yazılır
 - Listede çekimi yapılmış merdivenin kartında son fotoğraf ve fotoğraf sayısı görünür
-- Yer önerisi: ad, kategori, haritada konum, önerilen çekim tarihi (zorunlu); ilçe, adres, not, kontenjan (isteğe bağlı)
+- Yer önerisi: ad, kategori, haritada konum (zorunlu); önerilen çekim tarihi, ilçe, adres, not (isteğe bağlı). Adres araması Photon + Nominatim'i birlikte sorar, sonuç yoksa sorguyu sadeleştirip yeniden dener; Google Maps bağlantısı ya da koordinat yapıştırılabilir
 - Düzenlenebilir kategoriler (ana kategori › alt kategori, iki seviye, renkli): herkes yeni kategori ekler, kendi eklediğini düzenler/siler, yönetici hepsini; filtre ve harita pinleri kategori rengini kullanır
-- **Çekim fotoğrafları:** **+ Ekle → Çekim fotoğrafı yükle** ile (ya da merdivenin sayfasından; çekimi geçmiş merdivende ana düğme budur) önce merdiven seçilir, sonra fotoğraflar yüklenir; herkes ekleyebilir (kişi başına merdiven başına 10, çeken adı ve sergi izni zorunlu); fotoğrafı yalnızca yükleyen kişi (kendi cihazından) ve yönetici siler; başkalarının fotoğrafı olan bir yeri yalnızca yönetici silebilir. **Fotoğraflar** sekmesi (Takvim ve Harita'nın yanında) tüm fotoğrafları kategori / merdiven / fotoğrafçı filtreleriyle gösterir (listelerde küçük önizleme dosyaları kullanılır)
+- **Çekim fotoğrafları:** **+ Ekle → Çekim fotoğrafı yükle** ile (ya da Fotoğraflar sekmesinden) önce merdiven seçilir, sonra fotoğraflar yüklenir; herkes ekleyebilir (kişi başına merdiven başına 10, çeken adı ve sergi izni zorunlu); fotoğrafı yalnızca yükleyen kişi (kendi cihazından) ve yönetici siler; başkalarının fotoğrafı olan bir yeri yalnızca yönetici silebilir. **Fotoğraflar** sekmesi (Takvim ve Harita'nın yanında) tüm fotoğrafları kategori / merdiven / fotoğrafçı filtreleriyle gösterir (listelerde küçük önizleme dosyaları kullanılır)
 - Herkes herkesin eklediği yerleri liste (tarihe göre gruplu) ve harita görünümünde görür
 - Buluşma saati/noktası ve pratik bilgiler (ücret, çalışma saati, izin…), her yerin altında yorumlar
 - Detayda **Paylaş**, **Takvime ekle** (.ics ve Google Takvim); listede "Bu hafta" grubu, aynı güne düşen yerler için "Rotayı aç"
-- **Katılacağım**: ad + soyad ile çekime katılım, katılımcı listesi, vazgeçme
-- Filtre: kategori, durum, tarih, arama, "Katıldıklarım", "Eklediklerim"; yönetici modunda CSV dışa aktarma ve tüm veriyi JSON yedek olarak indirme (Yedek)
+- *Geçici olarak kapalı* (`js/app.js` içindeki `FEATURES`): **Katılacağım** / katılımcı listesi / kontenjan / "Katıldıklarım" filtresi (`rsvp`) ve merdivenin sayfasından fotoğraf yükleme (`detailPhotoUpload`). Veriler silinmedi; `true` yapınca geri gelir
+- Filtre: kategori, durum, tarih, arama, "Eklediklerim"; yönetici modunda CSV dışa aktarma ve tüm veriyi JSON yedek olarak indirme (Yedek)
 - Yeni yer eklerken yakında/benzer adlı kayıt varsa uyarı
 - Yönetici modunda **Ziyaretçiler**: bugün / 7 gün / 30 gün / toplam ziyaretçi ve günlük grafik (kişisel veri tutulmaz, yönetici girişleri sayılmaz)
 - Yönetici modunda **Toplu işlem**: seçilen kayıtları toplu sil / "Çekildi" / "İptal" yap

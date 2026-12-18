@@ -286,7 +286,7 @@ const demo = {
       place_photos: db.photos.filter((x) => x.place_id === p.id),
       attendees: db.attendees.filter((x) => x.place_id === p.id),
       place_comments: db.comments.filter((x) => x.place_id === p.id),
-    })).sort((a, b) => a.planned_date.localeCompare(b.planned_date));
+    })).sort((a, b) => (a.planned_date || "9999").localeCompare(b.planned_date || "9999"));
   },
   async addPlace(d) {
     const db = this.db(); const id = uuid();
@@ -429,11 +429,91 @@ export async function resizeImage(file, maxSide = isDemo ? 640 : 1200, quality =
   return new Promise((res, rej) => c.toBlob((b) => (b ? res(b) : rej(new Error("Küçültme başarısız"))), "image/jpeg", quality));
 }
 
-// ---- Adres arama (Nominatim, Ankara çevresi)
-export async function searchAddress(q) {
-  const url = "https://nominatim.openstreetmap.org/search?format=json&limit=6&accept-language=tr&countrycodes=tr" +
-    "&viewbox=32.3,40.2,33.3,39.5&bounded=0&q=" + encodeURIComponent(q.toLowerCase().includes("ankara") ? q : q + " Ankara");
+// ---- Adres arama (Ankara çevresi)
+// İki kaynak birlikte sorulur: Photon (yazım hatasına ve "cad no 5" gibi yazımlara toleranslı) ve Nominatim.
+// Sonuç yoksa sorgu sadeleştirilip ("merdivenleri", kapı no, kısaltmalar) bir kez daha denenir.
+// Google Maps bağlantısı ya da "39.92, 32.85" gibi koordinat yapıştırılırsa doğrudan o nokta kullanılır.
+const AREA = { w: 31.0, s: 39.0, e: 34.0, n: 40.8 }; // app.js'deki BOUNDS ile aynı
+const inArea = (lat, lng) => lat >= AREA.s && lat <= AREA.n && lng >= AREA.w && lng <= AREA.e;
+const CENTER = { lat: 39.9208, lng: 32.8541 };
+
+function parseCoords(q) {
+  const s = q.trim();
+  const pats = [
+    /!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/,                                        // Google Maps yer bağlantısı (tam konum)
+    /@(-?\d+\.\d+),\s*(-?\d+\.\d+)/,                                         // Google Maps görünüm bağlantısı
+    /[?&](?:q|query|ll|destination|center)=(-?\d+\.\d+)(?:,|%2C)\s*(-?\d+\.\d+)/i,
+    /^(-?\d{1,2}\.\d+)\s*[,; ]\s*(-?\d{1,3}\.\d+)$/,                          // 39.92, 32.85
+    /^(-?\d{1,2},\d+)\s*[; ]\s*(-?\d{1,3},\d+)$/,                            // 39,92 32,85
+  ];
+  for (const re of pats) {
+    const m = s.match(re); if (!m) continue;
+    let lat = parseFloat(m[1].replace(",", ".")), lng = parseFloat(m[2].replace(",", "."));
+    if (!inArea(lat, lng) && inArea(lng, lat)) [lat, lng] = [lng, lat]; // ters yazılmışsa
+    return { name: `Koordinat: ${lat.toFixed(5)}, ${lng.toFixed(5)}`, lat, lng };
+  }
+  return null;
+}
+
+// Kısaltmaları açar: "Konur sk. no:12" -> "Konur Sokak 12"
+const normalizeAddr = (q) => q
+  .replace(/(^|[\s,])(cad|cadd|cd)\.?(?=[\s,]|$)/gi, "$1Caddesi")
+  .replace(/(^|[\s,])(sok|sk)\.?(?=[\s,]|$)/gi, "$1Sokak")
+  .replace(/(^|[\s,])(mah|mh)\.?(?=[\s,]|$)/gi, "$1Mahallesi")
+  .replace(/(^|[\s,])(bulv|blv|bl)\.?(?=[\s,]|$)/gi, "$1Bulvarı")
+  .replace(/(^|[\s,])no\s*[:.]?\s*(\d+)/gi, "$1$2")
+  .replace(/\s+/g, " ").trim();
+// Arama motorlarının bilmediği ekleri ve kapı/daire bilgisini atar.
+const simplifyAddr = (q) => q
+  .replace(/(^|\s)(merdiven[^\s,]*|basamak[^\s,]*|giriş[^\s,]*|kat\s*:?\s*\d+|d(aire)?\s*[:.]\s*\d+|\d{5})(?=[\s,]|$)/gi, " ")
+  .replace(/(^|[\s,])\d+(\/\d+)?(\/?[a-zçğıöşü])?(?=[\s,]|$)/gi, " ") // kapı no: 12, 5/A, 7/3
+  .replace(/\s*,\s*(,\s*)*/g, ", ").replace(/^[\s,]+|[\s,]+$/g, "").replace(/\s+/g, " ").trim();
+
+const SKIP = /^(Türkiye|İç Anadolu Bölgesi|\d{5})$/;
+async function photon(q) {
+  const url = "https://photon.komoot.io/api/?limit=8" + `&lat=${CENTER.lat}&lon=${CENTER.lng}&bbox=${AREA.w},${AREA.s},${AREA.e},${AREA.n}&q=` + encodeURIComponent(q);
   const res = await fetch(url);
   if (!res.ok) throw new Error("Adres araması başarısız");
-  return (await res.json()).map((r) => ({ name: r.display_name, lat: parseFloat(r.lat), lng: parseFloat(r.lon) }));
+  return (await res.json()).features.map((f) => {
+    const p = f.properties, [lng, lat] = f.geometry.coordinates;
+    const street = [p.street, p.housenumber].filter(Boolean).join(" ");
+    const parts = [p.name, street, p.district || p.locality, p.county || p.city, p.state];
+    return { name: [...new Set(parts.filter(Boolean))].join(", "), lat, lng };
+  });
+}
+async function nominatim(q) {
+  const url = "https://nominatim.openstreetmap.org/search?format=json&limit=6&accept-language=tr&countrycodes=tr" +
+    "&viewbox=32.3,40.2,33.3,39.5&bounded=0&q=" + encodeURIComponent(/ankara/i.test(q) ? q : q + " Ankara");
+  const res = await fetch(url);
+  if (!res.ok) throw new Error("Adres araması başarısız");
+  return (await res.json()).map((r) => ({
+    name: r.display_name.split(",").map((x) => x.trim()).filter((x) => !SKIP.test(x)).join(", "),
+    lat: parseFloat(r.lat), lng: parseFloat(r.lon),
+  }));
+}
+
+async function searchBoth(q) {
+  const out = await Promise.allSettled([photon(q), nominatim(normalizeAddr(q))]);
+  if (out.every((r) => r.status === "rejected")) throw out[0].reason;
+  // Sırayla karıştır (iki kaynaktan da ilk sonuçlar üstte), Ankara dışını ve aynı noktayı ele
+  const lists = out.map((r) => (r.status === "fulfilled" ? r.value : []).filter((x) => inArea(x.lat, x.lng)));
+  const merged = [];
+  for (let i = 0; i < 8; i++) for (const l of lists) if (l[i]) merged.push(l[i]);
+  const near = (a, b) => Math.abs(a.lat - b.lat) < 0.0004 && Math.abs(a.lng - b.lng) < 0.0005; // ~40 m
+  return merged.filter((x, i) => !merged.slice(0, i).some((y) => near(x, y))).slice(0, 8);
+}
+
+export async function searchAddress(q) {
+  const c = parseCoords(q);
+  if (c) return [c];
+  if (/maps\.app\.goo\.gl|goo\.gl\/maps/i.test(q))
+    throw new Error("Kısa Google Maps bağlantısı okunamıyor. Bağlantıyı tarayıcıda açıp adres çubuğundaki uzun bağlantıyı ya da koordinatı yapıştırın.");
+  let res = await searchBoth(q);
+  if (res.length) return res;
+  const simple = simplifyAddr(normalizeAddr(q));
+  if (simple && simple.toLocaleLowerCase("tr") !== normalizeAddr(q).toLocaleLowerCase("tr")) {
+    await new Promise((r) => setTimeout(r, 1000)); // Nominatim saniyede bir istek ister
+    res = await searchBoth(simple);
+  }
+  return res;
 }

@@ -127,15 +127,15 @@
               <option value="">Seçin…</option>
             </select>
           </label>
-          <label>Önerilen çekim tarihi *
-            <input name="planned_date" type="date" required>
+          <label>Önerilen çekim tarihi <small class="muted">(isteğe bağlı)</small>
+            <input name="planned_date" type="date">
           </label>
         </div>
         <div><button type="button" id="btn-cats" class="btn ghost small">Kategorileri düzenle / yeni kategori ekle</button></div>
         <div id="loc-block">
           <div class="label">Konum * <small id="loc-status" class="muted">Haritaya dokunarak işaretleyin</small></div>
           <div class="row tight">
-            <input id="addr-q" type="search" placeholder="Adres veya yer ara…" aria-label="Adres ara">
+            <input id="addr-q" type="search" placeholder="Adres, yer adı ya da Google Maps bağlantısı…" aria-label="Adres ara">
             <button type="button" id="btn-addr" class="btn ghost">Ara</button>
             <button type="button" id="btn-geo" class="btn ghost">Konumum</button>
           </div>
@@ -163,7 +163,7 @@
         <label>Adın *
           <input name="author" maxlength="60" required placeholder="Ad Soyad">
         </label>
-        <p class="muted" id="place-photo-hint"><small>Fotoğrafları çekimden sonra “+ Ekle” → “Çekim fotoğrafı yükle” ile ya da merdivenin sayfasından ekleyebilirsiniz.</small></p>
+        <p class="muted" id="place-photo-hint"><small>Fotoğrafları çekimden sonra “+ Ekle” → “Çekim fotoğrafı yükle” ile ya da Fotoğraflar sekmesinden ekleyebilirsiniz.</small></p>
         <input name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
         <p id="place-error" class="form-error" role="alert" hidden></p>
       </div>
@@ -183,7 +183,7 @@
   <dialog id="dlg-new" aria-labelledby="new-title">
     <header class="dlg-head"><h2 id="new-title">Ne eklemek istiyorsun?</h2><button type="button" class="x" data-close aria-label="Kapat">×</button></header>
     <div class="dlg-body newmenu">
-      <button type="button" id="new-place" class="newopt"><span class="ico" aria-hidden="true">📍</span><span><b>Yeni merdiven öner</b><small>Çekim için yer ve tarih belirle</small></span></button>
+      <button type="button" id="new-place" class="newopt"><span class="ico" aria-hidden="true">📍</span><span><b>Yeni merdiven öner</b><small>Çekim için yer öner, istersen tarih ver</small></span></button>
       <button type="button" id="new-photo" class="newopt"><span class="ico" aria-hidden="true">📷</span><span><b>Çekim fotoğrafı yükle</b><small>Gittiğin merdivene fotoğraf ekle</small></span></button>
     </div>
   </dialog>
@@ -193,7 +193,7 @@
     <form id="form-me" method="dialog" novalidate>
       <header class="dlg-head"><h2>Adın</h2><button type="button" class="x" data-close aria-label="Kapat">×</button></header>
       <div class="dlg-body">
-        <p class="muted">Katılım, fotoğraf, yorum ve önerilerde bu ad otomatik yazılır. Yalnızca bu cihazda hatırlanır.</p>
+        <p class="muted">Fotoğraf, yorum ve önerilerde bu ad otomatik yazılır. Yalnızca bu cihazda hatırlanır.</p>
         <label>Ad Soyad <input name="fullname" maxlength="60" autocomplete="name" placeholder="Ad Soyad"></label>
         <p id="me-error" class="form-error" role="alert" hidden></p>
       </div>
@@ -310,7 +310,7 @@
 
         <details class="help" open><summary>1. Başlarken</summary>
           <ol>
-            <li>Sayfanın en altındaki <b>👤 Adını yaz</b>'a dokunup adınızı yazın. Bir kez yazmanız yeterli; katılım, fotoğraf, yorum ve önerilerde otomatik kullanılır.</li>
+            <li>Sayfanın en altındaki <b>👤 Adını yaz</b>'a dokunup adınızı yazın. Bir kez yazmanız yeterli; fotoğraf, yorum ve önerilerde otomatik kullanılır.</li>
             <li>Telefonda sık kullanacaksanız tarayıcı menüsünden <b>Ana ekrana ekle</b> deyip kısayol oluşturun.</li>
           </ol>
         </details>
@@ -322,34 +322,29 @@
             <li><b>+ Ekle</b> (telefonda sağ altta, bilgisayarda üstte): yeni merdiven önermek ya da çekim fotoğrafı yüklemek için.</li>
             <li><b>Sekmeler:</b> Merdivenler (liste), Harita ve Fotoğraflar.</li>
             <li><b>Kategori çipleri:</b> "Tümü", "Dış mekan", "İç mekan" ve eklenenler. Bir ana kategoriye dokununca altkategorileri açılır.</li>
-            <li><b>Arama ve Filtre:</b> yer, ilçe ya da kişi arayın. Filtre ile durum, tarih, "Katıldıklarım" ve "Eklediklerim" seçilir.</li>
+            <li><b>Arama ve Filtre:</b> yer, ilçe ya da kişi arayın. Filtre ile durum, tarih ve "Eklediklerim" seçilir.</li>
             <li>Listede merdivenler <b>Bu hafta / Daha sonra / Tarihi belirlenmemiş / Geçmiş</b> gruplarında durur. Kartın solundaki renk kategoridir.</li>
           </ul>
         </details>
 
         <details class="help"><summary>3. Bir merdivene bakmak</summary>
-          <figure class="shot"><img src="img/kilavuz/merdiven-sayfasi.svg" alt="Bir merdivenin sayfası" loading="lazy" width="360" height="640"><figcaption><ol class="legend"><li><b>Yol tarifi al</b>: harita uygulamanızda yol tarifi açar.</li><li><b>Paylaş</b> ve <b>Takvime ekle</b> / <b>Google Takvim</b>.</li><li>Katılacaklar.</li><li>Yorumlar.</li><li><b>Katılacağım</b> (katıldıysanız <b>Katılmayacağım</b> olur).</li></ol></figcaption></figure>
-          <p>Karta (ya da haritadaki işarete) dokunun. Açılan sayfada bilgiler, <b>Yol tarifi al</b>, <b>Paylaş</b>, <b>Takvime ekle</b>, katılanlar, fotoğraflar ve yorumlar var.</p>
+          <figure class="shot"><img src="img/kilavuz/merdiven-sayfasi.svg" alt="Bir merdivenin sayfası" loading="lazy" width="360" height="640"><figcaption><ol class="legend"><li><b>Yol tarifi al</b>: harita uygulamanızda yol tarifi açar.</li><li><b>Paylaş</b> ve <b>Takvime ekle</b> / <b>Google Takvim</b> (tarih verilmişse).</li><li>Yorumlar.</li></ol></figcaption></figure>
+          <p>Karta (ya da haritadaki işarete) dokunun. Açılan sayfada bilgiler, <b>Yol tarifi al</b>, <b>Paylaş</b>, <b>Takvime ekle</b>, fotoğraflar ve yorumlar var. Fotoğraf eklemek için <b>+ Ekle → Çekim fotoğrafı yükle</b> ya da <b>Fotoğraflar</b> sekmesini kullanın.</p>
         </details>
-
-        <details class="help"><summary>4. Çekime katılmak</summary>
-          <p>Merdivenin sayfasında <b>Katılacağım</b>'a dokunup ad ve soyadınızı yazın. Fikriniz değişirse aynı yerde <b>Katılmayacağım</b>'a dokunun. Kontenjan doluysa düğme "Kontenjan dolu" olur.</p>
-        </details>
-
-        <details class="help"><summary>5. Yeni merdiven önermek</summary>
+        <details class="help"><summary>4. Yeni merdiven önermek</summary>
           <figure class="shot"><img src="img/kilavuz/ekle-menusu.svg" alt="+ Ekle menüsü" loading="lazy" width="360" height="420"><figcaption><ol class="legend"><li><b>+</b> düğmesi (telefonda sağ altta).</li><li><b>Yeni merdiven öner</b>.</li><li><b>Çekim fotoğrafı yükle</b>.</li></ol></figcaption></figure>
-          <figure class="shot"><img src="img/kilavuz/yeni-merdiven-formu.svg" alt="Yeni merdiven önerme formu" loading="lazy" width="360" height="720"><figcaption><ol class="legend"><li>Merdivenin adı.</li><li>Kategori (listeden seçin, yenisini de ekleyebilirsiniz).</li><li>Önerilen çekim tarihi.</li><li>Konum: haritaya dokunun, <b>Ara</b> ile adres yazın ya da <b>Konumum</b>'a basın.</li><li><b>Kaydet</b>.</li></ol></figcaption></figure>
+          <figure class="shot"><img src="img/kilavuz/yeni-merdiven-formu.svg" alt="Yeni merdiven önerme formu" loading="lazy" width="360" height="720"><figcaption><ol class="legend"><li>Merdivenin adı.</li><li>Kategori (listeden seçin, yenisini de ekleyebilirsiniz).</li><li>Önerilen çekim tarihi (isteğe bağlı, sonra da eklenebilir).</li><li>Konum: haritaya dokunun, <b>Ara</b> ile adres yazın ya da <b>Konumum</b>'a basın.</li><li><b>Kaydet</b>.</li></ol></figcaption></figure>
           <p><b>+ Ekle → Yeni merdiven öner.</b></p>
           <ul>
-            <li>Zorunlu: <b>ad, kategori, çekim tarihi ve konum.</b> Konum için haritaya dokunun, <b>Ara</b> ile adres yazın ya da <b>Konumum</b>'a basın.</li>
-            <li>İsteğe bağlı: ilçe, adres/tarif, not, kontenjan, buluşma saati ve noktası, pratik bilgiler (ücret, çalışma saati, izin).</li>
+            <li>Zorunlu: <b>ad, kategori ve konum.</b> Konum için haritaya dokunun, <b>Ara</b> ile adres yazın, Google Maps'ten kopyaladığınız bağlantıyı ya da koordinatı (39.92, 32.85) yapıştırın veya <b>Konumum</b>'a basın. Adres çıkmazsa sokak/cadde adını ya da yakındaki bilinen bir yeri yazın, sonra iğneyi haritada sürükleyin.</li>
+            <li>İsteğe bağlı: çekim tarihi, ilçe, adres/tarif, not, buluşma saati ve noktası, pratik bilgiler (ücret, çalışma saati, izin). Tarih vermediğiniz yerler listede <b>Tarihi belirlenmemiş</b> altında durur.</li>
             <li>Yakınlarda benzer bir kayıt varsa uyarı çıkar; yine de eklemek için <b>Kaydet</b>'e bir kez daha basın.</li>
           </ul>
         </details>
 
-        <details class="help"><summary>6. Çekimden sonra fotoğraf yüklemek</summary>
+        <details class="help"><summary>5. Çekimden sonra fotoğraf yüklemek</summary>
           <figure class="shot"><img src="img/kilavuz/fotograf-yukle.svg" alt="Çekim fotoğrafı yükleme penceresi" loading="lazy" width="360" height="640"><figcaption><ol class="legend"><li>Hangi merdivende çektiğinizi seçin.</li><li>Fotoğrafı çeken (adınız otomatik gelir).</li><li>Fotoğraflarınızı seçin (kişi başı en fazla 10).</li><li>Seçtikleriniz önizlenir; <b>×</b> ile kaldırabilirsiniz.</li><li>Sergi izni kutusunu işaretleyin (zorunlu).</li><li><b>Yükle</b>.</li></ol></figcaption></figure>
-          <p><b>+ Ekle → Çekim fotoğrafı yükle</b> (ya da merdivenin sayfasından).</p>
+          <p><b>+ Ekle → Çekim fotoğrafı yükle</b> (ya da Fotoğraflar sekmesindeki <b>Fotoğraf yükle</b>).</p>
           <ol>
             <li>Hangi merdivende çektiğinizi seçin.</li>
             <li>Fotoğraflarınızı seçin. Bir merdivene kişi başı <b>en fazla 10</b> fotoğraf eklenebilir; uygulama fotoğrafları kendisi küçültür.</li>
@@ -359,7 +354,7 @@
           <p>Herkes her merdivene fotoğraf ekleyebilir. Fotoğrafı yalnızca yükleyen kişi (ve yönetici) silebilir: merdivenin sayfasında fotoğrafın üzerindeki <b>×</b>.</p>
         </details>
 
-        <details class="help"><summary>7. Fotoğraflar sekmesi</summary>
+        <details class="help"><summary>6. Fotoğraflar sekmesi</summary>
           <figure class="shot"><img src="img/kilavuz/fotograflar-sekmesi.svg" alt="Fotoğraflar sekmesi" loading="lazy" width="360" height="660"><figcaption><ol class="legend"><li><b>Fotoğraf yükle</b> düğmesi.</li><li>Filtreler: kategori, merdiven, fotoğrafı çeken, sıralama.</li><li><b>Benim fotoğraflarım</b>.</li><li>Fotoğraf kartı: büyütmek için fotoğrafa, merdivenin sayfası için adına dokunun.</li></ol></figcaption></figure>
           <ul>
             <li>Eklenen tüm fotoğrafları tek yerde görürsünüz.</li>
@@ -369,19 +364,19 @@
           </ul>
         </details>
 
-        <details class="help"><summary>8. Kategoriler</summary>
+        <details class="help"><summary>7. Kategoriler</summary>
           <figure class="shot"><img src="img/kilavuz/kategoriler.svg" alt="Kategorileri düzenleme penceresi" loading="lazy" width="360" height="720"><figcaption><ol class="legend"><li>Yeni kategorinin adı.</li><li>Üst kategori (boş bırakırsanız ana kategori olur).</li><li>Altına alınacaklar: işaretlediğiniz kategoriler bunun altkategorisi olur.</li><li><b>Ekle</b>.</li><li>Mevcut kategoriler: kendi eklediğinizde <b>Düzenle</b> ve <b>Sil</b> görünür.</li></ol></figcaption></figure>
           <p>Yer eklerken <b>Kategorileri düzenle / yeni kategori ekle</b> ile kendi kategorinizi ekleyebilirsiniz. İsterseniz başka bir kategorinin <b>altkategorisi</b> yapın ya da başka kategorileri altına alın (en fazla iki seviye). Kendi eklediğiniz kategoriyi düzenler ve silersiniz; içinde yer olan kategori silinemez.</p>
         </details>
 
-        <details class="help"><summary>9. Yorum ve geri bildirim</summary>
+        <details class="help"><summary>8. Yorum ve geri bildirim</summary>
           <ul>
             <li>Merdivenin sayfasının altından <b>yorum</b> yazabilirsiniz (buluşma, giriş, ışık gibi notlar için).</li>
             <li>Hata, öneri ya da istekler için sayfanın altındaki <b>Geri bildirim</b>'i kullanın; yöneticiye iletilir.</li>
           </ul>
         </details>
 
-        <details class="help"><summary>10. Sergi ve oylama</summary>
+        <details class="help"><summary>9. Sergi ve oylama</summary>
           <p>Sergi için oylama açıldığında üstte <b>Sergi</b> düğmesi çıkar.</p>
           <ul>
             <li>Beğendiğiniz fotoğraflara oy verin; hepsine vermeniz gerekmez, oy hakkı sınırlıdır.</li>
@@ -393,7 +388,7 @@
         <details class="help"><summary>Sık sorulanlar</summary>
           <p><b>Düzenle / Sil butonu neden yok?</b> Düzenleme ve silme, kaydı ekleyen cihazdan yapılır. Kaydı başka telefon ya da tarayıcıdan eklediyseniz ya da tarayıcı verilerini sildiyseniz buton çıkmaz. <b>Geri bildirim</b> ile yazın, yönetici yapar.</p>
           <p><b>Eklediğim kayıt görünmüyor.</b> Liste yaklaşık 10 saniyede bir kendini yeniler. Sayfayı yenileyin.</p>
-          <p><b>Adım başkalarına görünüyor mu?</b> Evet: katılımcı adları, yorumlar ve fotoğrafı çeken adı herkese açıktır.</p>
+          <p><b>Adım başkalarına görünüyor mu?</b> Evet: yorumlar, öneren ve fotoğrafı çeken adı herkese açıktır.</p>
           <p><b>Fotoğraf yüklenmiyor.</b> İnternetinizi kontrol edin, bir merdivene en fazla 10 fotoğraf ekleyebildiğinizi ve izin kutusunun işaretli olduğunu doğrulayın.</p>
           <p><b>Hesabım var mı?</b> Hayır. Adınız ve düzenleme yetkiniz yalnızca bu cihazın tarayıcısında saklanır.</p>
         </details>
@@ -444,6 +439,6 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
           integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
   <script src="js/config.js?v=3"></script>
-  <script type="module" src="js/app.js?v=35"></script>
+  <script type="module" src="js/app.js?v=36"></script>
 </body>
 </html>
