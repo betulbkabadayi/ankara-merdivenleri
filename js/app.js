@@ -354,6 +354,7 @@ function renderPreviews() {
     });
     d.append(img, b); box.append(d);
   });
+  updatePhotoQuota(); // "N tane daha ekleyebilirsiniz" seçime göre anlık güncellenir
 }
 
 function openPlaceForm(place = null) {
@@ -583,9 +584,14 @@ function updatePhotoQuota() {
   const el = $("#photo-quota"), id = $("#form-photo").place.value;
   if (!id) { el.hidden = true; return; }
   const room = photoRoom();
-  el.textContent = room ? `Bu merdivene ${room} fotoğraf daha ekleyebilirsiniz.` : "Bu merdivene ekleyebileceğiniz fotoğraf sınırına ulaştınız.";
+  if (pendingFiles.length > room) { pendingFiles.length = room; renderPreviews(); return; } // renderPreviews uyarıyı yeniden çizer
+  const n = pendingFiles.length, left = room - n, before = MAX_PHOTOS - room;
+  const prev = before ? ` (bu merdivene daha önce ${before} yüklediniz)` : "";
+  el.textContent = !room ? "Bu merdivene ekleyebileceğiniz fotoğraf sınırına ulaştınız."
+    : !n ? `Bu merdivene en fazla ${room} fotoğraf ekleyebilirsiniz${prev}.`
+    : left ? `${n} fotoğraf seçildi, ${left} tane daha ekleyebilirsiniz${prev}.`
+    : `${n} fotoğraf seçildi, sınıra ulaştınız${prev}.`;
   el.hidden = false;
-  if (pendingFiles.length > room) { pendingFiles.length = room; renderPreviews(); }
 }
 // Merdiven listesinde arama: Türkçe harf ve büyük/küçük harf farkı gözetmez ("kugulu" -> "Kuğulu")
 let photoPlaces = [];
