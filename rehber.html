@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ankara Merdivenleri: Hızlı Rehber</title>
+  <meta property="og:title" content="Ankara Merdivenleri: Hızlı Rehber">
+  <meta property="og:description" content="Merdiven ekleme, fotoğraf yükleme ve silme: tek sayfada, resimlerle.">
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #f4f1ea; color: #1f2a37; font: 15px/1.45 -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+    header { background: #1f2a37; color: #fff; padding: 18px 16px; text-align: center; }
+    header h1 { margin: 0; font-size: 22px; }
+    header p { margin: 4px 0 0; color: #cbd2da; font-size: 14px; }
+    header a { color: #f5b942; font-weight: 700; }
+    main { max-width: 1180px; margin: 0 auto; padding: 16px; display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+    section { background: #fff; border: 1px solid #dfe4ea; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+    section h2 { margin: 0; font-size: 19px; display: flex; align-items: center; gap: 10px; }
+    .no { flex: none; width: 32px; height: 32px; border-radius: 50%; background: #f5b942; color: #5a3d00; display: grid; place-items: center; font-weight: 800; }
+    .shots { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+    .shots img { width: 100%; max-width: 250px; height: auto; border-radius: 14px; box-shadow: 0 2px 10px rgba(20, 30, 45, .18); }
+    .shots.two img { max-width: 190px; }
+    ol { margin: 0; padding-left: 22px; display: grid; gap: 6px; }
+    li::marker { font-weight: 800; color: #e11d48; }
+    .tip { background: #fff4d6; border-radius: 10px; padding: 8px 10px; font-size: 14px; }
+    .warn { background: #fdecea; border-radius: 10px; padding: 8px 10px; font-size: 14px; color: #7a1a12; }
+    footer { text-align: center; padding: 8px 16px 28px; color: #6b7686; font-size: 13px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Ankara Merdivenleri · Hızlı Rehber</h1>
+    <p>Merdiven ekle, fotoğraf yükle, yanlışsa sil · <a href="./">Uygulamayı aç</a></p>
+  </header>
+
+  <main>
+    <section>
+      <h2><span class="no">1</span> Merdiven ekle</h2>
+      <div class="shots two">
+        <img src="img/kilavuz/ekle-menusu.svg" alt="+ Ekle menüsü" loading="lazy">
+        <img src="img/kilavuz/yeni-merdiven-formu.svg" alt="Yeni merdiven formu" loading="lazy">
+      </div>
+      <ol>
+        <li><b>+ Ekle</b>'ye dokun, <b>Yeni merdiven öner</b>'i seç.</li>
+        <li>Merdivenin <b>adını</b> yaz, <b>kategorisini</b> seç.</li>
+        <li><b>Konum:</b> haritaya dokun, ya da adres yazıp <b>Ara</b>'ya bas, ya da <b>Konumum</b>'a bas. İğneyi sürükleyerek düzeltebilirsin.</li>
+        <li>Çekim tarihi <b>isteğe bağlı</b>, boş bırakabilirsin.</li>
+        <li><b>Kaydet</b>.</li>
+      </ol>
+      <div class="tip">Adres bulunamazsa sokak adını ya da yakındaki bilinen bir yeri (park, cami, okul) yaz. Google Haritalar bağlantısı da yapıştırabilirsin.</div>
+    </section>
+
+    <section>
+      <h2><span class="no">2</span> Fotoğraf yükle</h2>
+      <div class="shots">
+        <img src="img/kilavuz/fotograf-yukle.svg" alt="Fotoğraf yükleme penceresi" loading="lazy">
+      </div>
+      <ol>
+        <li><b>+ Ekle → Çekim fotoğrafı yükle</b> (ya da Fotoğraflar sekmesinde <b>Fotoğraf yükle</b>).</li>
+        <li><b>Hangi merdiven?</b> kutusuna dokunup adını yazarak ara, listeden seç.</li>
+        <li><b>Fotoğrafı çeken</b> adın otomatik gelir.</li>
+        <li><b>Fotoğraflar</b>'dan seç. Bir merdivene en fazla <b>10</b> fotoğraf eklenir, küçük önizlemeler görünür. Yanlışı <b>×</b> ile çıkar.</li>
+        <li>Sergi izni kutusunu <b>işaretle</b> (zorunlu).</li>
+        <li><b>Yükle</b>.</li>
+      </ol>
+    </section>
+
+    <section>
+      <h2><span class="no">3</span> Sil</h2>
+      <div class="shots">
+        <img src="img/kilavuz/fotograf-sil.svg" alt="Fotoğraf silme" loading="lazy">
+      </div>
+      <b>Fotoğraf silmek</b>
+      <ol>
+        <li><b>Fotoğraflar</b> sekmesinde kendi fotoğrafının sağ alt köşesindeki <b>çöp kutusu</b> simgesine dokun. Fotoğrafı büyüttüysen simge sağ üsttedir.</li>
+        <li>“Fotoğraf silinsin mi?” sorusuna <b>Sil</b> de.</li>
+      </ol>
+      <b>Merdiven silmek</b>
+      <ol>
+        <li>Merdivene dokunup sayfasını aç, en alttaki <b>Sil</b>'e dokun.</li>
+        <li>“Emin misiniz?” yazınca <b>bir kez daha</b> dokun.</li>
+      </ol>
+      <div class="warn">Yalnızca <b>kendi eklediğini</b> silebilirsin, hem de eklediğin aynı telefon ve tarayıcıdan. İçinde başkalarının fotoğrafı olan merdiveni yalnızca yönetici siler.</div>
+    </section>
+  </main>
+
+  <footer>Takıldığın yerde sayfanın altındaki <b>Geri bildirim</b>'e yaz.</footer>
+</body>
+</html>
