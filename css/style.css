@@ -530,3 +530,13 @@ dialog.sheet { width: min(400px, calc(100vw - 20px)); border-radius: 18px; }
 /* Merdiven seçici kapsayıcısı: alt alta dizilir (genel .label kuralı satır düzeni verdiği için kullanılmaz) */
 .pp { display: flex; flex-direction: column; gap: 6px; min-width: 0; font-weight: 600; font-size: 14px; }
 .pp > * { min-width: 0; max-width: 100%; }
+
+/* Merdiven seçilince: ad kutunun içinde görünür, kutu "seçili" hâle gelir */
+.pp-field input { padding-right: 46px; text-overflow: ellipsis; }
+.pp-field input::-webkit-search-cancel-button, .pp-field input::-webkit-search-decoration { -webkit-appearance: none; display: none; }
+.pp-clear { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); width: 34px; height: 34px; padding: 0; border: 0; border-radius: 50%; background: #e8ebef; color: var(--ink); font-size: 20px; line-height: 1; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+#pp-search.sel .pp-field input { border: 2px solid var(--accent); background: #fffaf0; font-weight: 700; }
+#pp-search.sel .pp-ico { color: var(--ok); opacity: 1; font-size: 18px; font-weight: 800; }
+#pp-search.sel .pp-add { display: none; }
+.pp-list li.sel { background: #fde7b0; }
+.pp-list li.sel::after { content: "✓"; margin-left: auto; color: var(--ok); font-weight: 800; }

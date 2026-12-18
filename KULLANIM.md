@@ -85,7 +85,7 @@ Karta (ya da haritadaki işarete) dokunun. Açılan sayfada bilgiler, **Yol tari
 6. **Yükle**.
 
 **+ Ekle → Çekim fotoğrafı yükle** (ya da merdivenin sayfasından veya Fotoğraflar sekmesindeki **Fotoğraf yükle**).
-1. Hangi merdivende çektiğinizi listeden dokunarak seçin; liste uzunsa üstteki kutuya merdivenin adını ya da ilçesini yazın. Seçtiğiniz merdiven işaretlenir ve başlığın yanında yazar. Merdiven listede yoksa **＋ Yeni merdiven ekle**'ye dokunun: formu doldurup kaydedince fotoğraf penceresine geri dönersiniz ve yeni merdiven seçili gelir.
+1. Hangi merdivende çektiğinizi listeden dokunarak seçin; liste uzunsa üstteki kutuya merdivenin adını ya da ilçesini yazın. Seçtiğiniz merdivenin adı kutunun içinde yazar (yeşil ✓ ve sarı çerçeve); değiştirmek için kutudaki ×'e ya da kutuya dokunun. Merdiven listede yoksa **＋ Yeni merdiven ekle**'ye dokunun: formu doldurup kaydedince fotoğraf penceresine geri dönersiniz ve yeni merdiven seçili gelir.
 2. Fotoğraflarınızı seçin. Bir merdivene kişi başı **en fazla 10** fotoğraf eklenebilir; uygulama fotoğrafları kendisi küçültür.
 3. **Sergide gösterilmesine izin veriyorum** kutusunu işaretleyin (zorunlu).
 4. **Yükle**'ye basın.
