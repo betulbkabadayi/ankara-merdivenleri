@@ -331,8 +331,7 @@ dialog#dlg-lightbox[open] {
 }
 #lb-stage { position: relative; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; }
 #lightbox-img { max-width: 100%; max-height: 100%; width: auto; height: auto; min-height: 0; object-fit: contain; border: 0; border-radius: 0; background: transparent; }
-.lb-close { position: absolute; top: calc(env(safe-area-inset-top, 0px) + 8px); right: 8px; z-index: 2; background: rgba(255,255,255,.2); color: #fff; }
-.lb-nav { position: absolute; top: 50%; transform: translateY(-50%); z-index: 2; width: 44px; height: 64px; border: 0; border-radius: 10px; background: rgba(255,255,255,.18); color: #fff; font-size: 34px; line-height: 1; cursor: pointer; }
+.lb-nav { position: absolute; top: 50%; transform: translateY(-50%); z-index: 2; width: 44px; height: 64px; border: 0; border-radius: 10px; background: rgba(255,255,255,.18); color: #fff; display: flex; align-items: center; justify-content: center; padding: 0; cursor: pointer; }
 .lb-nav.prev { left: 6px; } .lb-nav.next { right: 6px; }
 .lb-count { position: absolute; bottom: calc(env(safe-area-inset-bottom, 0px) + 10px); left: 0; right: 0; text-align: center; font-size: 13px; color: #ddd; pointer-events: none; }
 
@@ -495,11 +494,28 @@ details.help li { margin-bottom: 4px; }
 .pp-chosen .pp-name { flex: 1; font-weight: 700; font-size: 15px; overflow-wrap: anywhere; }
 .pp-chosen .pp-name::before { content: "✓ "; color: var(--ok); }
 
-/* Önizleme: silme düğmesi, küçük önizleme yüklenirken hafif soluk */
-.lb-del { position: absolute; top: calc(env(safe-area-inset-top, 0px) + 8px); left: 8px; z-index: 2; height: 40px; min-width: 40px; padding: 0 12px; border: 0; border-radius: 20px; background: rgba(255,255,255,.2); color: #fff; font-size: 17px; cursor: pointer; }
-.lb-del[data-armed] { background: var(--bad); font-size: 14px; font-weight: 700; }
+
+/* Önizleme üst çubuğu: Instagram / Google Fotoğraflar gibi yuvarlak simge düğmeleri (sil, kapat) */
+.lb-ic { position: absolute; top: calc(env(safe-area-inset-top, 0px) + 10px); z-index: 2; width: 42px; height: 42px; padding: 0; border: 0; border-radius: 50%; background: rgba(255,255,255,.16); color: #fff; display: flex; align-items: center; justify-content: center; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.lb-ic:hover { background: rgba(255,255,255,.3); }
+.lb-close { right: 10px; }
+.lb-del { right: 60px; }
 #lightbox-img.lb-low { opacity: .8; }
 
-/* Fotoğraflar sekmesi: kendi fotoğrafını doğrudan kartından sil */
-.pcard .pdel { align-self: flex-start; margin-top: 4px; padding: 6px 10px; min-height: 32px; border: 1px solid var(--line); border-radius: 8px; background: #fff; color: var(--bad); font-size: 12px; font-weight: 600; cursor: pointer; }
-.pcard .pdel[data-armed] { background: var(--bad); border-color: var(--bad); color: #fff; }
+/* Fotoğraf köşesinde yuvarlak çöp kutusu simgesi (Fotoğraflar sekmesi, merdiven sayfası) */
+.pimg { position: relative; }
+.icon-del { display: flex; align-items: center; justify-content: center; padding: 0; border: 0; border-radius: 50%; background: rgba(0,0,0,.55); color: #fff; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.icon-del:hover { background: rgba(180,35,24,.9); }
+.pimg .icon-del { position: absolute; right: 8px; bottom: 8px; width: 38px; height: 38px; }
+.thumb .icon-del { width: 28px; height: 28px; }
+@media (max-width: 800px) { .thumb .icon-del { width: 34px; height: 34px; } }
+
+/* Onay: telefonda alttan açılan pencere (iOS / Instagram'daki gibi), bilgisayarda ortada */
+dialog.sheet { width: min(400px, calc(100vw - 20px)); border-radius: 18px; }
+.sheet-body { padding: 20px 18px 14px; display: flex; flex-direction: column; gap: 10px; text-align: center; }
+.sheet-body h2 { font-size: 18px; }
+.sheet-body .btn { width: 100%; min-height: 48px; font-size: 16px; justify-content: center; }
+.sheet-body .btn.sheet-danger { background: var(--bad); border-color: var(--bad); color: #fff; font-weight: 700; }
+@media (max-width: 800px) {
+  dialog.sheet[open] { position: fixed; inset: auto 0 0 0; margin: 0; width: 100%; max-width: 100%; border-radius: 18px 18px 0 0; padding-bottom: env(safe-area-inset-bottom, 0px); }
+}

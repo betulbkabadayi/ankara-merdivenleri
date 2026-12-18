@@ -117,6 +117,22 @@ function showError(el, msg) {
 }
 function hideError(el) { el.hidden = true; el.textContent = ""; }
 
+// Çizgi (outline) simgeler: Instagram / Google Fotoğraflar'daki gibi tanıdık çöp kutusu
+const svgIcon = (inner, size = 20) => `<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${inner}</svg>`;
+const ICON_TRASH = (size) => svgIcon('<path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/>', size);
+
+// Onay penceresi (alttan açılan "Silinsin mi?" kutusu); true = onaylandı
+function askConfirm(title, text, okLabel = "Sil") {
+  return new Promise((resolve) => {
+    const d = $("#dlg-confirm"); let ok = false;
+    $("#cf-title").textContent = title; $("#cf-text").textContent = text; $("#cf-ok").textContent = okLabel;
+    $("#cf-ok").onclick = () => { ok = true; d.close(); };
+    $("#cf-no").onclick = () => d.close();
+    d.addEventListener("close", () => resolve(ok), { once: true });
+    d.showModal();
+  });
+}
+
 // İki aşamalı onay (tarayıcı confirm() yerine)
 function armed(btn, label, run) {
   if (btn.dataset.armed) { clearTimeout(+btn.dataset.armed); delete btn.dataset.armed; btn.textContent = btn.dataset.label; run(); return; }
@@ -465,7 +481,7 @@ function renderDetail(id) {
     const url = api.photoUrl(ph.path);
     const img = `<img src="${esc(api.thumbUrl(ph.path))}" onerror="this.onerror=null;this.src=this.dataset.zoom" alt="${esc(p.name)} fotoğrafı" title="${esc(ph.photographer && !hideNames() ? "Fotoğraf: " + ph.photographer : "")}" data-zoom="${esc(url)}" data-pid="${esc(ph.id)}" loading="lazy">`;
     return `<div class="thumb">${img}
-      ${canDeletePhoto(ph, p) ? `<button type="button" data-act="del-photo" data-id="${esc(ph.id)}" aria-label="Fotoğrafı sil">×</button>` : ""}</div>`;
+      ${canDeletePhoto(ph, p) ? `<button type="button" class="icon-del" data-act="del-photo" data-id="${esc(ph.id)}" aria-label="Fotoğrafı sil" title="Sil">${ICON_TRASH(16)}</button>` : ""}</div>`;
   }).join("");
   const people = p.attendees.map((a) =>
     `<li class="${myAtt.has(a.id) ? "me" : ""}">${esc(fullName(a))}${(myAtt.has(a.id) || isAdmin()) ? `<button type="button" data-act="leave" data-id="${esc(a.id)}" title="Katılımdan vazgeç" aria-label="Katılımdan vazgeç">×</button>` : ""}</li>`).join("");
@@ -570,7 +586,7 @@ async function onDetailClick(e) {
       } catch (x) { showError($("#detail-error"), x.message); }
     });
     else if (act === "leave") { await api.removeAttendee(el.dataset.id); toast("Katılım kaldırıldı"); await reload(); }
-    else if (act === "del-photo") { await api.deletePhoto(el.dataset.id); await reload(); } // ilk dokunuşta silinir
+    else if (act === "del-photo") { if (await askConfirm("Fotoğraf silinsin mi?", "Bu fotoğraf kalıcı olarak silinir.")) { await api.deletePhoto(el.dataset.id); await reload(); } }
   } catch (x) { showError(err, x.message); }
 }
 
@@ -986,13 +1002,15 @@ function renderGallery() {
   const catOpts = []; for (const r of catRoots()) catOpts.push(r, ...catChildren(r.id));
   const option = (v, label, cur) => `<option value="${esc(v)}"${cur === v ? " selected" : ""}>${esc(label)}</option>`;
   const card = (x) => `<figure class="pcard">
-      <img src="${esc(api.thumbUrl(x.path))}" onerror="this.onerror=null;this.src=this.dataset.zoom" data-zoom="${esc(api.photoUrl(x.path))}" data-pid="${esc(x.id)}" alt="${esc(x.place.name)} fotoğrafı" loading="lazy">
+      <div class="pimg">
+        <img src="${esc(api.thumbUrl(x.path))}" onerror="this.onerror=null;this.src=this.dataset.zoom" data-zoom="${esc(api.photoUrl(x.path))}" data-pid="${esc(x.id)}" alt="${esc(x.place.name)} fotoğrafı" loading="lazy">
+        ${canDeletePhoto(x) ? `<button type="button" class="icon-del" data-act="gal-del" data-id="${esc(x.id)}" aria-label="Fotoğrafı sil" title="Sil">${ICON_TRASH(18)}</button>` : ""}
+      </div>
       <figcaption>
         <button type="button" class="linkbtn" data-act="gal-place" data-id="${esc(x.place.id)}">${esc(x.place.name)}</button>
         <span class="muted">${esc(catLabel(x.place.category))}</span>
         ${blind || !x.photographer ? "" : `<span>📷 ${esc(x.photographer)}</span>`}
         ${x.created_at ? `<span class="muted">${esc(fmtShort(x.created_at.slice(0, 10)))}</span>` : ""}
-        ${canDeletePhoto(x) ? `<button type="button" class="pdel" data-act="gal-del" data-id="${esc(x.id)}">🗑 Sil</button>` : ""}
       </figcaption></figure>`;
   const pane = $("#photos-pane"), sc = pane.scrollTop;
   $("#gallery").innerHTML = `
@@ -1037,9 +1055,7 @@ function showLb() {
   $("#lb-count").textContent = multi ? `${lbIdx + 1} / ${lbList.length}` : "";
   $("#lb-prev").hidden = !multi; $("#lb-next").hidden = !multi;
   // Silme: yalnızca kendi yüklediğin fotoğrafta (yönetici hepsinde); sunucu da aynısını denetler
-  const del = $("#lb-del");
-  if (del.dataset.armed) { clearTimeout(+del.dataset.armed); delete del.dataset.armed; del.textContent = del.dataset.label; }
-  del.hidden = !(x.id && canDeletePhoto({ id: x.id }));
+  $("#lb-del").hidden = !(x.id && canDeletePhoto({ id: x.id }));
   if (multi) { lbPreload(lbIdx + 1); lbPreload(lbIdx - 1); setTimeout(() => { if (tok === lbTok) { lbPreload(lbIdx + 2); lbPreload(lbIdx - 2); } }, 300); }
 }
 function lbStep(d) { if (lbList.length < 2) return; lbIdx = (lbIdx + d + lbList.length) % lbList.length; showLb(); }
@@ -1051,6 +1067,7 @@ function openLightbox(img) {
 }
 async function lbDelete() {
   const x = lbList[lbIdx]; if (!x?.id) return;
+  if (!(await askConfirm("Fotoğraf silinsin mi?", "Bu fotoğraf kalıcı olarak silinir."))) return;
   try { await api.deletePhoto(x.id); } catch (err) { return toast(err.message || "Fotoğraf silinemedi", true); }
   toast("Fotoğraf silindi");
   lbList.splice(lbIdx, 1);
@@ -1219,7 +1236,7 @@ function bind() {
   lb.addEventListener("click", (e) => { if (e.target === lb || e.target.id === "lb-stage") lb.close(); });
   lb.addEventListener("keydown", (e) => { if (e.key === "ArrowLeft") lbStep(-1); else if (e.key === "ArrowRight") lbStep(1); });
   lb.addEventListener("close", () => { lbTok++; $("#lightbox-img").removeAttribute("src"); });
-  $("#lb-del").onclick = (e) => armed(e.currentTarget, "Silinsin mi? Tekrar dokun", lbDelete);
+  $("#lb-del").onclick = lbDelete;
   // Parmakla yana kaydırma (iki parmak = yakınlaştırma sayılır, geçilmez)
   let sx = 0, sy = 0, multiTouch = false;
   const stage = $("#lb-stage");
@@ -1278,7 +1295,8 @@ function bind() {
     const el = e.target.closest("[data-act]"); if (!el) return;
     if (el.dataset.act === "gal-more") { gal.limit += 48; renderGallery(); }
     else if (el.dataset.act === "gal-place") openDetail(el.dataset.id);
-    else if (el.dataset.act === "gal-del") armed(el, "Silinsin mi? Tekrar dokun", async () => {
+    else if (el.dataset.act === "gal-del") askConfirm("Fotoğraf silinsin mi?", "Bu fotoğraf kalıcı olarak silinir.").then(async (ok) => {
+      if (!ok) return;
       try { await api.deletePhoto(el.dataset.id); toast("Fotoğraf silindi"); await reload(); }
       catch (err) { toast(err.message || "Fotoğraf silinemedi", true); }
     });

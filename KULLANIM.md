@@ -90,7 +90,7 @@ Karta (ya da haritadaki işarete) dokunun. Açılan sayfada bilgiler, **Yol tari
 3. **Sergide gösterilmesine izin veriyorum** kutusunu işaretleyin (zorunlu).
 4. **Yükle**'ye basın.
 
-Herkes her merdivene fotoğraf ekleyebilir. Yanlış fotoğraf eklediyseniz yalnızca yükleyen kişi (ve yönetici) silebilir: **Fotoğraflar** sekmesinde kartın altındaki **🗑 Sil**'e ya da fotoğrafı büyüttükten sonra sol üstteki **🗑**'ya dokunun (silmeden önce bir kez daha dokunarak onaylarsınız); merdivenin sayfasında fotoğrafın üzerindeki **×** de çalışır. Silme yalnızca sizin yüklediğiniz fotoğraflar için görünür.
+Herkes her merdivene fotoğraf ekleyebilir. Yanlış fotoğraf eklediyseniz yalnızca yükleyen kişi (ve yönetici) silebilir: fotoğrafın sağ alt köşesindeki **çöp kutusu simgesine** dokunun (**Fotoğraflar** sekmesinde ve merdivenin sayfasında; fotoğrafı büyüttüyseniz sağ üstte kapat düğmesinin yanında). "Fotoğraf silinsin mi?" sorusuna **Sil** deyince silinir. Silme yalnızca sizin yüklediğiniz fotoğraflar için görünür.
 
 ## 6. Fotoğraflar sekmesi
 
