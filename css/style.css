@@ -482,9 +482,9 @@ details.help li { margin-bottom: 4px; }
 
 /* Fotoğraf ekle: merdiven seçici (arama kutusu + açılan liste; seçilince kart) */
 .pp-field { position: relative; }
-.pp-field input { padding-left: 38px; min-height: 46px; font-size: 15px; border-radius: 12px; }
+.pp-field input { padding-left: 38px; min-height: 46px; font-size: 16px; border-radius: 12px; } /* 16 px: iPhone, daha küçüğünde kutuya dokununca sayfayı yakınlaştırıp formu kaydırır */
 .pp-ico { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); font-size: 15px; pointer-events: none; opacity: .65; }
-.pp-list { list-style: none; margin: 6px 0 0; padding: 4px; border: 1px solid var(--line); border-radius: 12px; background: #fff; max-height: 240px; overflow: auto; box-shadow: var(--shadow); font-weight: 400; }
+.pp-list { position: relative; list-style: none; margin: 6px 0 0; padding: 4px; border: 1px solid var(--line); border-radius: 12px; background: #fff; max-height: min(240px, 36dvh); overscroll-behavior: contain; overflow: auto; box-shadow: var(--shadow); font-weight: 400; }
 .pp-list li { display: flex; align-items: center; gap: 10px; min-height: 46px; padding: 8px 10px; border-radius: 9px; cursor: pointer; font-size: 14px; font-weight: 600; color: var(--ink); overflow-wrap: anywhere; }
 .pp-list li:hover, .pp-list li.act { background: #fff4d6; }
 .pp-list li.empty { cursor: default; justify-content: center; font-weight: 400; color: var(--muted); text-align: center; }

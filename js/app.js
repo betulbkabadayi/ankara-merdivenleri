@@ -13,7 +13,7 @@ const MAX_PHOTOS = 10; // bir kişinin bir merdivene ekleyebileceği fotoğraf s
 //  detailPhotoUpload: merdivenin sayfasından fotoğraf yükleme (yükleme + Ekle ve Fotoğraflar sekmesinden yapılır)
 const FEATURES = { rsvp: false, detailPhotoUpload: true };
 
-const state = { places: [], cats: DEFAULT_CATS.map((c) => ({ ...c })), codeRequired: false, cat: "", q: "", status: "aktif", when: "", mine: false, mineP: false, view: "list", detailId: null, bulk: false, sel: new Set() };
+const state = { places: [], loaded: false, cats: DEFAULT_CATS.map((c) => ({ ...c })), codeRequired: false, cat: "", q: "", status: "aktif", when: "", mine: false, mineP: false, view: "list", detailId: null, bulk: false, sel: new Set() };
 
 // ------------------------------------------------------------------ kategoriler (düzenlenebilir, iki seviyeli)
 const safeColor = (c) => (/^#[0-9a-f]{6}$/i.test(c || "") ? c : "");
@@ -277,7 +277,8 @@ async function reload(fit = false, quiet = false) {
     hideError($("#error-banner"));
     // Arka plan yenilemesinde veri değişmediyse yeniden çizme (kaydırma/odak bozulmasın)
     if (quiet && sig === lastSig) return;
-    lastSig = sig; state.places = places;
+    lastSig = sig; state.places = places; state.loaded = true;
+    if ($("#dlg-photo").open) refreshPhotoPlaces();
     const cs = JSON.stringify(cats);
     if (cs !== lastCatSig) {
       lastCatSig = cs; state.cats = cats;
@@ -627,7 +628,9 @@ let ppAct = -1; // klavyeyle vurgulanan satır
 const ppRows = () => $$("#photo-place-list li[data-id]");
 function markPlaceRow() {
   ppRows().forEach((li, i) => li.classList.toggle("act", i === ppAct));
-  ppRows()[ppAct]?.scrollIntoView({ block: "nearest" });
+  // Yalnızca liste kutusunun içinde kaydırılır (scrollIntoView tüm formu kaydırıp kaymaya neden oluyordu)
+  const row = ppRows()[ppAct], ul = $("#photo-place-list");
+  if (row) { const t = row.offsetTop, b = t + row.offsetHeight; if (t < ul.scrollTop) ul.scrollTop = t; else if (b > ul.scrollTop + ul.clientHeight) ul.scrollTop = b - ul.clientHeight; }
 }
 function showPlaceList(open) {
   $("#photo-place-list").hidden = !open;
@@ -663,14 +666,22 @@ function buildPhotoPlaces(placeId = "") {
   photoPlaces = state.places.filter((p) => p.status !== "iptal" || p.id === placeId)
     .sort((a, b) => a.name.localeCompare(b.name, "tr"));
   f.place.innerHTML = `<option value=""></option>` + photoPlaces.map((p) => `<option value="${esc(p.id)}"></option>`).join("");
-  $("#photo-place-q").value = ""; $("#photo-place-q").placeholder = photoPlaces.length ? `${photoPlaces.length} merdiven içinde ara…` : "Merdiven ara…";
+  const loading = !state.loaded; // merdivenler henüz sunucudan gelmediyse "yok" denmez
+  $("#photo-place-q").value = ""; $("#photo-place-q").placeholder = loading ? "Merdivenler yükleniyor…" : photoPlaces.length ? `${photoPlaces.length} merdiven içinde ara…` : "Merdiven ara…";
   // Hiç merdiven yoksa arama kutusu gizlenir, tek ve belirgin bir "merdiven ekle" düğmesi kalır
-  $("#pp-search").classList.toggle("pp-empty", !photoPlaces.length);
-  $("#pp-add").textContent = photoPlaces.length ? "＋ Merdiven listede yok mu? Yeni merdiven ekle" : "＋ Henüz merdiven yok: önce merdiveni ekle";
+  $("#pp-search").classList.toggle("pp-empty", !loading && !photoPlaces.length);
+  $("#pp-add").textContent = (loading || photoPlaces.length) ? "＋ Merdiven listede yok mu? Yeni merdiven ekle" : "＋ Henüz merdiven yok: önce merdiveni ekle";
   showPlaceList(false); setPhotoPlace(placeId);
 }
 // Merdiven listede yoksa: yeni merdiven formu açılır (aranan ad hazır gelir); kaydedilince fotoğraf penceresine dönülür,
 // yeni merdiven seçili gelir ve seçilen fotoğraflar korunur.
+// Veri sonradan geldiyse (sayfa yeni açıldı, yenileme bitti) açık fotoğraf penceresindeki liste, seçim ve yazılan arama korunarak tazelenir
+function refreshPhotoPlaces() {
+  const sel = $("#form-photo").place.value, q = $("#photo-place-q").value, open = !$("#photo-place-list").hidden;
+  buildPhotoPlaces(sel);
+  $("#photo-place-q").value = q;
+  if (open && !sel) showPlaceList(true);
+}
 function addPlaceFromPhotoForm() {
   const name = $("#photo-place-q").value.trim();
   showPlaceList(false);
