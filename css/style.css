@@ -526,3 +526,7 @@ dialog.sheet { width: min(400px, calc(100vw - 20px)); border-radius: 18px; }
 /* Hiç merdiven yokken: arama kutusu yerine belirgin tek düğme */
 .pp-empty .pp-field, .pp-empty .pp-list { display: none; }
 .pp-empty .pp-add { margin-top: 0; min-height: 52px; border-style: solid; border-color: var(--accent); background: var(--accent); color: #2b1d00; font-size: 15px; }
+
+/* Merdiven seçici kapsayıcısı: alt alta dizilir (genel .label kuralı satır düzeni verdiği için kullanılmaz) */
+.pp { display: flex; flex-direction: column; gap: 6px; min-width: 0; font-weight: 600; font-size: 14px; }
+.pp > * { min-width: 0; max-width: 100%; }
